@@ -171,8 +171,14 @@ when combined with El~Hilany's $B(2,2)\ge 7$ at $\alpha=\frac{1}{2}$, and across
 \end{enumerate}
 \end{proposition}
 
-\begin{remark}[Lean Scope, Prior Unpublished Preprints, and Post-2018 Literature Caveat]\label{rem:scope}
-Lean~4 formally certifies every lower-bound predicate \texttt{AttainsFewnomialBound n k R} and the eigenvalue inequality $\lambda_s > s+2$ (\texttt{switchingEigenvalue\_gt\_brs}). All comparisons against $C_{\mathrm{DP}}(n,k)$ and $\xi^{\mathrm{SOTA}}_{2018}$ are external claims verified in \texttt{scripts/\allowbreak verify\_\allowbreak switching\_\allowbreak records.py}. Earlier incremental bounds $B(3,2)\ge 8$, $B(4,2)\ge 11$, $B(5,2)\ge 14$, and $B(4,3)\ge 16$ in companion repositories were the author's own unpublished preprints, kept separate from $C_{\mathrm{DP}}(n,k)$. Finally, our literature search over 2019--2026 did not locate any published construction improving on the BSS~(2018) envelope or $B(3,3)\ge 14$; our automated benchmark formally covers strictly the four published families in $\mathcal{A}_4$ and Theorem~D~\eqref{eq:bss-thmD}.
+\begin{remark}[Lean Scope, Comparison with Companion Preprint \emph{Folded-Haas}, and Post-2018 Literature Caveat]\label{rem:scope}
+Lean~4 formally certifies every existence lower-bound predicate \texttt{AttainsFewnomialBound n k R}---namely, the existence of at least $R$ distinct, strictly positive, nondegenerate ($\det J\neq 0$) real roots, \emph{not} global $0$-dimensionality of the full complex solution set or sharp upper bounds ($=R$)---together with the eigenvalue inequality $\lambda_s > s+2$ (\texttt{switchingEigenvalue\_gt\_brs}). All comparisons against $C_{\mathrm{DP}}(n,k)$ and $\xi^{\mathrm{SOTA}}_{2018}$ are external claims verified in \texttt{scripts/\allowbreak verify\_\allowbreak switching\_\allowbreak records.py}.
+
+Kept separate from the published four-source benchmark $C_{\mathrm{DP}}(n,k)$ and $\xi^{\mathrm{SOTA}}_{2018}$ are the author's own unpublished companion preprints. In particular, \emph{Folded-Haas}~\cite{BesevicFoldedHaas2026} (\texttt{fewnomial-folded-haas}, Zenodo \href{https://doi.org/10.5281/zenodo.24526249}{10.5281/zenodo.24526249}, \texttt{hexagon:2611.01048}) establishes via pure trinomials that
+\[
+B(n,2) \;\ge\; B_{\mathrm{FH}}(n,2) \;:=\; 5\left\lfloor\frac{n+2}{4}\right\rfloor\left\lfloor\frac{n+4}{4}\right\rfloor \;=\; \frac{5}{16}n^2 + O(n),
+\]
+giving $B(6,2)\ge 20$, $B(8,2)\ge 30$, $B(10,2)\ge 45$, $B(12,2)\ge 60$, $B(14,2)\ge 80$, and $B(16,2)\ge 100$. Consequently, Folded-Haas beats \texttt{bound\_Bn2\_quadratic} ($\frac{1}{4}n^2 + \frac{3}{2}n + O(1)$) for every even $n\ge 6$ and every $n\ge 16$ (tying $80=80$ at $n=15$), whereas monomial switching leads on $n\in\{3,4\}$ ($9>5$, $12>10$) and on odd $n\in\{5,7,9,11,13\}$ ($15>10$, $24>20$, $35>30$, $48>45$, $63>60$). Likewise, on $B(n,3)$, \texttt{bound\_Bn3\_cubic} leads Folded-Haas products $B_{\mathrm{FH}}(n_1,2)(n-n_1+1)$ for all $n\le 19$ ($496>480$), ties at $n=20$ ($560=560$), and is overtaken by Folded-Haas ($\sim\frac{5}{108}n^3$) for $n\ge 21$. Along the right asymptotic rays $\alpha=\frac{m}{m+1}\in(\frac{1}{2},1)$, \texttt{switching\_right\_eigenvalue\_bound} (per-$(2m+2)$ root factor $\lambda_{m-1}^2\approx m^2+4m+2$) beats Folded-Haas's simplified bound $B(2m,2)\ge \frac{5}{4}m^2$ for all $m\le 16$ ($321.997>320$, overtaken at $m=17$ where $358.997<361.25$) and beats the exact Folded-Haas value $B_{\mathrm{FH}}(2m,2)=5\lfloor(m+1)/2\rfloor\lfloor(m+2)/2\rfloor$ for $m\le 6$ ($\alpha\le\frac{6}{7}$; exact Folded-Haas overtakes at $m=7$, $\alpha=\frac{7}{8}$, with $80>78.987$). On the entire left half $\alpha\in(0,\frac{1}{2})$ ($k>n$), Folded-Haas operates only at $k=2$ and does not compete with \texttt{switching\_left\_eigenvalue\_bound}. Earlier incremental bounds $B(3,2)\ge 8$, $B(4,2)\ge 11$, $B(5,2)\ge 14$, and $B(4,3)\ge 16$ in companion repositories were likewise unpublished preprints kept separate from $C_{\mathrm{DP}}(n,k)$. Finally, our literature search over 2019--2026 did not locate any published construction improving on the BSS~(2018) envelope or $B(3,3)\ge 14$; our automated benchmark formally covers strictly the four published families in $\mathcal{A}_4$ and Theorem~D~\eqref{eq:bss-thmD}.
 \end{remark}
 
 \section{Proof of the Universal $d$-Fold Monomial-Switching Lift}
@@ -312,7 +318,9 @@ Block $B(5,2)\ge 15$  & 5 & 8/8 & 15 & $5.05\times 10^{-194}$ & $3.04\times 10^{
 As is typical of multiscale perturbative fewnomial constructions, the explicit realizations in Table~\ref{tab:mpmath} exhibit large exponents (up to $1.6\times 10^9$ in the bivariate base) and small normalized Jacobian determinants (down to $2.13\times 10^{-24}$ after 5 lifts in 6D), while all roots remain strictly isolated, nondegenerate, and certified to $>185$ digits of relative accuracy.
 \end{remark}
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
+\bibitem{BesevicFoldedHaas2026}
+I.~Besevic, \emph{Constructive Folded-Haas trinomial systems and exponential lower bounds on fewnomial root counts}, preprint, 2026 (Zenodo \href{https://doi.org/10.5281/zenodo.24526249}{\texttt{10.5281/zenodo.24526249}}, \texttt{hexagon:2611.01048}).
 \bibitem{Bihan2007}
 F.~Bihan, \emph{Polynomial systems supported on circuits}, J.~Pure Appl.~Algebra \textbf{209} (2007), 569--578.
 \bibitem{BihanRojasSottile2007}
