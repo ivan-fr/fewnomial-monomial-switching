@@ -44,3 +44,16 @@ zero `native_decide` / `Lean.ofReduceBool`.
 #print axioms MonomialSwitching.exponential_B5r_4r_ge_63_pow
 #print axioms MonomialSwitching.exponential_B5r_6r_ge_165_pow
 #print axioms MonomialSwitching.conditional_odd_diagonal_15_mul_7_pow
+#print axioms MonomialSwitching.SwitchableSystem.liftBlockRight
+#print axioms MonomialSwitching.SwitchableSystem.liftBlockLeft
+#print axioms MonomialSwitching.bound_Bn2_quadratic
+#print axioms MonomialSwitching.bound_B62_ge_19
+#print axioms MonomialSwitching.bound_B82_ge_29
+#print axioms MonomialSwitching.bound_Bn3_cubic
+#print axioms MonomialSwitching.bound_B63_ge_45
+#print axioms MonomialSwitching.bound_B83_ge_72
+#print axioms MonomialSwitching.bound_B10_3_ge_115
+#print axioms MonomialSwitching.bound_B16_3_ge_329
+#print axioms MonomialSwitching.switchingEigenvalue_gt_brs
+#print axioms MonomialSwitching.switching_right_eigenvalue_bound
+#print axioms MonomialSwitching.switching_left_eigenvalue_bound

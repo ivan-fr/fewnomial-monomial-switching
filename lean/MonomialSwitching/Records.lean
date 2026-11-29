@@ -1,4 +1,5 @@
 import Mathlib.Data.Nat.Fib.Basic
+import Mathlib.Analysis.Real.Sqrt
 import MonomialSwitching.SwitchLift
 import MonomialSwitching.BivariateBase
 
@@ -414,5 +415,372 @@ theorem conditional_odd_diagonal_15_mul_7_pow
     have hn : 3 + m * 2 = 2 * m + 3 := by ring
     rw [hn] at hprod
     exact hprod.toSparseSystem
+
+/-! ## Section 7: Universal Block Operators, All-`n` Codim-2/3 Super-BRS Bounds,
+    and Exact Irrational Eigenvalue Families (`∀ d ≥ 1`) -/
+
+/-- Iterating `d = 1` switching `s` times preserves codimension `k` and `R_off`,
+    while advancing `(n, R_on) ↦ (n + s, R_on + s * R_off)`. -/
+theorem SwitchableSystem.lift1_iter {n k R_on R_off : ℕ}
+    (S : SwitchableSystem n k R_on R_off) :
+    ∀ s : ℕ, SwitchableSystem (n + s) k (R_on + s * R_off) R_off
+  | 0 => by simpa using S
+  | s + 1 => by
+    have ih := S.lift1_iter s
+    have h := ih.lift 1 (le_rfl)
+    have hn : n + s + 1 = n + (s + 1) := by ring
+    have hk : k + 1 - 1 = k := by omega
+    have hon : 1 * (R_on + s * R_off) + R_off = R_on + (s + 1) * R_off := by ring
+    have hoff : (1 - 1) * (R_on + s * R_off) + R_off = R_off := by simp
+    rw [hn, hk, hon, hoff] at h
+    exact h
+
+/-- **Right Block Operator `M_s`** (`Δn = s + 1`, `Δk = 1`):
+    applying one `d = 2` lift followed by `s` lifts of `d = 1` maps
+    `(R_on, R_off) ↦ ((s + 2) * R_on + (s + 1) * R_off, R_on + R_off)`. -/
+theorem SwitchableSystem.liftBlockRight {n k R_on R_off : ℕ}
+    (S : SwitchableSystem n k R_on R_off) (s : ℕ) :
+    SwitchableSystem (n + (s + 1)) (k + 1)
+      ((s + 2) * R_on + (s + 1) * R_off) (R_on + R_off) := by
+  have h2 := S.lift 2 (by norm_num)
+  have hk2 : k + 2 - 1 = k + 1 := by omega
+  have hoff2 : (2 - 1) * R_on + R_off = R_on + R_off := by ring
+  rw [hk2, hoff2] at h2
+  have h1 := h2.lift1_iter s
+  have hn : n + 1 + s = n + (s + 1) := by ring
+  have hon : 2 * R_on + R_off + s * (R_on + R_off) = (s + 2) * R_on + (s + 1) * R_off := by ring
+  rw [hn, hon] at h1
+  exact h1
+
+/-- **Left Block Operator `N_{s+2}`** (`Δn = 1`, `Δk = s + 1`):
+    applying one `d = s + 2` lift maps
+    `(R_on, R_off) ↦ ((s + 2) * R_on + R_off, (s + 1) * R_on + R_off)`. -/
+theorem SwitchableSystem.liftBlockLeft {n k R_on R_off : ℕ}
+    (S : SwitchableSystem n k R_on R_off) (s : ℕ) :
+    SwitchableSystem (n + 1) (k + (s + 1))
+      ((s + 2) * R_on + R_off) ((s + 1) * R_on + R_off) := by
+  have h := S.lift (s + 2) (by omega)
+  have hk : k + (s + 2) - 1 = k + (s + 1) := by omega
+  have hoff : (s + 2 - 1) * R_on + R_off = (s + 1) * R_on + R_off := by
+    have : s + 2 - 1 = s + 1 := by omega
+    rw [this]
+  rw [hk, hoff] at h
+  exact h
+
+/-- Circuit-seeded codimension-2 switchable family (`∀ m ≥ 1, ∀ s : ℕ`):
+    `SwitchableSystem (m + s + 1) 2 ((s + 2) * (m + 2) - 1) (m + 2)`. -/
+theorem switchable_n_2_from_circuit (m : ℕ) (hm : 1 ≤ m) (s : ℕ) :
+    SwitchableSystem (m + (s + 1)) 2 ((s + 2) * (m + 2) - 1) (m + 2) := by
+  have h := (switchable_n_1 m hm).liftBlockRight s
+  have hk : 1 + 1 = 2 := rfl
+  have hpos : 1 ≤ (s + 2) * (m + 2) := by nlinarith
+  have hon : (s + 2) * (m + 1) + (s + 1) * 1 = (s + 2) * (m + 2) - 1 := by
+    zify [hpos]; ring
+  have hoff : m + 1 + 1 = m + 2 := by omega
+  rw [hk, hon, hoff] at h
+  exact h
+
+/-- **All-`n` Quadratic Codimension-2 Theorem (`∀ n ≥ 3`)**:
+    `B(n, 2) ≥ ⌊(n + 3)² / 4⌋ - 1`, which strictly exceeds Bihan–Rojas–Sottile's
+    `⌊(n + 2)² / 4⌋` by `+⌊(n + 1)/2⌋` for EVERY `n ≥ 3`. -/
+theorem bound_Bn2_quadratic (n : ℕ) (hn : 3 ≤ n) :
+    AttainsFewnomialBound n 2 (((n + 3) * (n + 3)) / 4 - 1) := by
+  let m : ℕ := (n - 1) / 2
+  let s : ℕ := n / 2
+  have hm : 1 ≤ m := by omega
+  have h := switchable_n_2_from_circuit m hm s
+  have hn_eq : m + (s + 1) = n := by omega
+  have hR_eq : (s + 2) * (m + 2) - 1 = ((n + 3) * (n + 3)) / 4 - 1 := by
+    have hprod : (s + 2) * (m + 2) = ((n + 3) * (n + 3)) / 4 := by
+      rcases Nat.even_or_odd n with ⟨t, ht⟩ | ⟨t, ht⟩
+      · subst ht
+        have hm_eq : m = t - 1 := by omega
+        have hs_eq : s = t := by omega
+        have h1 : m + 2 = t + 1 := by omega
+        have h2 : s + 2 = t + 2 := by omega
+        rw [h1, h2]
+        have hnum : (t + t + 3) * (t + t + 3) = 4 * ((t + 2) * (t + 1)) + 1 := by ring
+        omega
+      · subst ht
+        have hm_eq : m = t := by omega
+        have hs_eq : s = t := by omega
+        rw [hm_eq, hs_eq]
+        have hnum : (2 * t + 1 + 3) * (2 * t + 1 + 3) = 4 * ((t + 2) * (t + 2)) := by ring
+        omega
+    rw [hprod]
+  rw [hn_eq, hR_eq] at h
+  exact h.toSparseSystem
+
+/-- `B(6, 2) ≥ 19` (9 monomials in 6 variables; via `switchable_1_1` → `lift 1` → `lift 2` → 3× `lift 1`). -/
+theorem bound_B62_ge_19 : AttainsFewnomialBound 6 2 19 := by
+  simpa using bound_Bn2_quadratic 6 (by norm_num)
+
+/-- `B(8, 2) ≥ 29` (11 monomials in 8 variables). -/
+theorem bound_B82_ge_29 : AttainsFewnomialBound 8 2 29 := by
+  simpa using bound_Bn2_quadratic 8 (by norm_num)
+
+/-- Circuit-seeded codimension-3 switchable family (`∀ m ≥ 1, ∀ s2 s3 : ℕ`):
+    with `a1 = m + 2`, `a2 = s2 + 2`, `a3 = s3 + 2` (`a1 + a2 + a3 = n + 4`),
+    achieves `R_on = a1 * a2 * a3 + (a1 - 1) * a3 - a1`. -/
+theorem switchable_n_3_from_circuit (m : ℕ) (hm : 1 ≤ m) (s2 s3 : ℕ) :
+    SwitchableSystem (m + s2 + s3 + 2) 3
+      ((m + 2) * (s2 + 2) * (s3 + 2) + (m + 1) * (s3 + 2) - (m + 2))
+      ((m + 2) * (s2 + 3) - 1) := by
+  have h2 := switchable_n_2_from_circuit m hm s2
+  have h3 := h2.liftBlockRight s3
+  have hn : m + (s2 + 1) + (s3 + 1) = m + s2 + s3 + 2 := by ring
+  have hk : 2 + 1 = 3 := rfl
+  have hpos1 : 1 ≤ (s2 + 2) * (m + 2) := by nlinarith
+  have hpos2 : m + 2 ≤ (m + 2) * (s2 + 2) * (s3 + 2) + (m + 1) * (s3 + 2) := by nlinarith
+  have hon : (s3 + 2) * ((s2 + 2) * (m + 2) - 1) + (s3 + 1) * (m + 2) =
+      (m + 2) * (s2 + 2) * (s3 + 2) + (m + 1) * (s3 + 2) - (m + 2) := by
+    zify [hpos1, hpos2]; ring
+  have hoff : (s2 + 2) * (m + 2) - 1 + (m + 2) = (m + 2) * (s2 + 3) - 1 := by
+    have hpos3 : 1 ≤ (m + 2) * (s2 + 3) := by nlinarith
+    zify [hpos1, hpos3]; ring
+  rw [hn, hk, hon, hoff] at h3
+  exact h3
+
+/-- **All-`n` Cubic Codimension-3 Theorem (`∀ n ≥ 4`)**:
+    setting `q = (n + 4) / 3`, `r = (n + 4) % 3`, `a1 = q + (if r ≥ 1 then 1 else 0)`,
+    `a2 = q`, `a3 = q + (if r = 2 then 1 else 0)` (`a1 + a2 + a3 = n + 4`), gives
+    `B(n, 3) ≥ a1 * a2 * a3 + (a1 - 1) * a3 - a1 ~ n³/27 + 5n²/9`. -/
+theorem bound_Bn3_cubic (n : ℕ) (hn : 4 ≤ n) :
+    let q := (n + 4) / 3
+    let r := (n + 4) % 3
+    let a1 := q + if 1 ≤ r then 1 else 0
+    let a2 := q
+    let a3 := q + if r = 2 then 1 else 0
+    AttainsFewnomialBound n 3 (a1 * a2 * a3 + (a1 - 1) * a3 - a1) := by
+  intro q r a1 a2 a3
+  have hq : 2 ≤ q := by omega
+  have hr : r < 3 := Nat.mod_lt _ (by norm_num)
+  have ha1 : 3 ≤ a1 := by
+    dsimp [a1, q, r]
+    split_ifs <;> omega
+  have ha2 : 2 ≤ a2 := hq
+  have ha3 : 2 ≤ a3 := by dsimp [a3]; omega
+  let m := a1 - 2
+  let s2 := a2 - 2
+  let s3 := a3 - 2
+  have hm : 1 ≤ m := by omega
+  have h := switchable_n_3_from_circuit m hm s2 s3
+  have hm2 : m + 2 = a1 := by omega
+  have hm1 : m + 1 = a1 - 1 := by omega
+  have hs2 : s2 + 2 = a2 := by omega
+  have hs3 : s3 + 2 = a3 := by omega
+  have hsum : a1 + a2 + a3 = n + 4 := by
+    dsimp [a1, a2, a3, q, r]
+    have hdiv := Nat.div_add_mod (n + 4) 3
+    have hlt : (n + 4) % 3 < 3 := Nat.mod_lt _ (by norm_num)
+    split_ifs <;> omega
+  have hn_eq : m + s2 + s3 + 2 = n := by omega
+  rw [hn_eq, hm2, hm1, hs2, hs3] at h
+  exact h.toSparseSystem
+
+/-- `B(6, 3) ≥ 45` (10 monomials in 6 variables; via `B(2,2) = (6,3)` → `lift 1` → `liftBlockRight 2`). -/
+theorem bound_B63_ge_45 : AttainsFewnomialBound 6 3 45 := by
+  have h22 : SwitchableSystem 2 2 6 3 := by
+    simpa using BivariateBase.bivariate_codim_switchable_ge2 2 (le_rfl)
+  have h32 := h22.lift1_iter 1
+  have h63 := h32.liftBlockRight 2
+  norm_num at h63
+  exact h63.toSparseSystem
+
+/-- `B(8, 3) ≥ 72` (12 monomials in 8 variables). -/
+theorem bound_B83_ge_72 : AttainsFewnomialBound 8 3 72 := by
+  simpa using bound_Bn3_cubic 8 (by norm_num)
+
+/-- `B(10, 3) ≥ 115` (14 monomials in 10 variables). -/
+theorem bound_B10_3_ge_115 : AttainsFewnomialBound 10 3 115 := by
+  simpa using bound_Bn3_cubic 10 (by norm_num)
+
+/-- `B(16, 3) ≥ 329` (20 monomials in 16 variables). -/
+theorem bound_B16_3_ge_329 : AttainsFewnomialBound 16 3 329 := by
+  simpa using bound_Bn3_cubic 16 (by norm_num)
+
+/-- Exact dominant eigenvalue `λ_s = ((s + 3) + √((s + 3)² - 4)) / 2` shared by both
+    the right block operator `M_s` (`Δn = s+1, Δk = 1`) and the left block operator
+    `N_{s+2}` (`Δn = 1, Δk = s+1`). -/
+noncomputable def switchingEigenvalue (s : ℕ) : ℝ :=
+  (((s : ℝ) + 3) + Real.sqrt (((s : ℝ) + 3) ^ 2 - 4)) / 2
+
+lemma switchingEigenvalue_sq (s : ℕ) :
+    (switchingEigenvalue s) ^ 2 = ((s : ℝ) + 3) * switchingEigenvalue s - 1 := by
+  unfold switchingEigenvalue
+  have hs : (0 : ℝ) ≤ (s : ℝ) := Nat.cast_nonneg s
+  have hnonneg : (0 : ℝ) ≤ ((s : ℝ) + 3) ^ 2 - 4 := by nlinarith
+  have hsq : Real.sqrt (((s : ℝ) + 3) ^ 2 - 4) ^ 2 = ((s : ℝ) + 3) ^ 2 - 4 :=
+    Real.sq_sqrt hnonneg
+  nlinarith
+
+/-- For EVERY `s : ℕ` (`d = s + 1 ≥ 1`), the switching eigenvalue `λ_s` strictly exceeds
+    the Bihan–Rojas–Sottile / Descartes factor `d + 1 = s + 2`. -/
+theorem switchingEigenvalue_gt_brs (s : ℕ) : ((s : ℝ) + 2) < switchingEigenvalue s := by
+  unfold switchingEigenvalue
+  have hs : (0 : ℝ) ≤ (s : ℝ) := Nat.cast_nonneg s
+  have hgt : ((s : ℝ) + 1) < Real.sqrt (((s : ℝ) + 3) ^ 2 - 4) := by
+    rw [Real.lt_sqrt (by positivity)]
+    nlinarith
+  linarith
+
+/-- Pure `ℕ` state pair for iterating the right block `M_s` on `switchable_1_1 = (2, 1)`. -/
+def rightBlockPair (s : ℕ) : ℕ → ℕ × ℕ
+  | 0 => (2, 1)
+  | r + 1 =>
+    let p := rightBlockPair s r
+    ((s + 2) * p.1 + (s + 1) * p.2, p.1 + p.2)
+
+/-- Pure `ℕ` state pair for iterating the left block `N_{s+2}` on `switchable_1_1 = (2, 1)`. -/
+def leftBlockPair (s : ℕ) : ℕ → ℕ × ℕ
+  | 0 => (2, 1)
+  | r + 1 =>
+    let p := leftBlockPair s r
+    ((s + 2) * p.1 + p.2, (s + 1) * p.1 + p.2)
+
+theorem switchable_rightBlock_iter (s : ℕ) :
+    ∀ r : ℕ, SwitchableSystem (1 + r * (s + 1)) (1 + r)
+      (rightBlockPair s r).1 (rightBlockPair s r).2
+  | 0 => by simpa [rightBlockPair] using switchable_1_1
+  | r + 1 => by
+    have ih := switchable_rightBlock_iter s r
+    have h := ih.liftBlockRight s
+    have hn : 1 + r * (s + 1) + (s + 1) = 1 + (r + 1) * (s + 1) := by ring
+    have hk : 1 + r + 1 = 1 + (r + 1) := by ring
+    rw [hn, hk] at h
+    simpa [rightBlockPair] using h
+
+theorem switchable_leftBlock_iter (s : ℕ) :
+    ∀ r : ℕ, SwitchableSystem (1 + r) (1 + r * (s + 1))
+      (leftBlockPair s r).1 (leftBlockPair s r).2
+  | 0 => by simpa [leftBlockPair] using switchable_1_1
+  | r + 1 => by
+    have ih := switchable_leftBlock_iter s r
+    have h := ih.liftBlockLeft s
+    have hn : 1 + r + 1 = 1 + (r + 1) := by ring
+    have hk : 1 + r * (s + 1) + (s + 1) = 1 + (r + 1) * (s + 1) := by ring
+    rw [hn, hk] at h
+    simpa [leftBlockPair] using h
+
+lemma rightBlockPair_snd_le_fst (s : ℕ) :
+    ∀ r : ℕ, (rightBlockPair s r).2 ≤ (rightBlockPair s r).1
+  | 0 => by simp [rightBlockPair]
+  | r + 1 => by
+    simp only [rightBlockPair]
+    nlinarith [rightBlockPair_snd_le_fst s r]
+
+lemma leftBlockPair_snd_le_fst (s : ℕ) :
+    ∀ r : ℕ, (leftBlockPair s r).2 ≤ (leftBlockPair s r).1
+  | 0 => by simp [leftBlockPair]
+  | r + 1 => by
+    simp only [leftBlockPair]
+    nlinarith [leftBlockPair_snd_le_fst s r]
+
+/-- **Universal Right Eigenvalue Theorem (`∀ s r : ℕ`)**:
+    for every slope `d = s + 1 ≥ 1` (`α = d / (d + 1) ∈ [1/2, 1)`) and every `r : ℕ`,
+    `B(1 + r*(s + 1), 1 + r) ≥ R` with `(R : ℝ) ≥ λ_s ^ r`, where
+    `λ_s = ((s + 3) + √((s + 3)² - 4)) / 2 > s + 2`. -/
+theorem switching_right_eigenvalue_bound (s r : ℕ) :
+    ∃ R : ℕ, AttainsFewnomialBound (1 + r * (s + 1)) (1 + r) R ∧
+      (switchingEigenvalue s) ^ r ≤ (R : ℝ) := by
+  refine ⟨(rightBlockPair s r).1, (switchable_rightBlock_iter s r).toSparseSystem, ?_⟩
+  set lam : ℝ := switchingEigenvalue s
+  have hlam_gt : (2 : ℝ) < lam := by
+    have h1 := switchingEigenvalue_gt_brs s
+    have hs : (0 : ℝ) ≤ (s : ℝ) := Nat.cast_nonneg s
+    linarith
+  have hlam_sq : lam ^ 2 = ((s : ℝ) + 3) * lam - 1 := switchingEigenvalue_sq s
+  set c : ℝ := lam - ((s : ℝ) + 2)
+  have hc_pos : 0 < c := by
+    have := switchingEigenvalue_gt_brs s
+    dsimp [c]; linarith
+  have hc_lt1 : c < 1 := by
+    dsimp [c]
+    have hmul : (lam - ((s : ℝ) + 2)) * lam = lam - 1 := by nlinarith
+    nlinarith
+  have hlin : ∀ k : ℕ,
+      ((rightBlockPair s k).1 : ℝ) + c * ((rightBlockPair s k).2 : ℝ) =
+        (2 + c) * lam ^ k := by
+    intro k
+    induction k with
+    | zero => simp [rightBlockPair]
+    | succ k ih =>
+      simp only [rightBlockPair, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+      have hstep1 : ((s : ℝ) + 2) + c = lam := by dsimp [c]; ring
+      have hstep2 : ((s : ℝ) + 1) + c = lam * c := by
+        dsimp [c]; nlinarith
+      calc
+        ((s : ℝ) + 2) * ((rightBlockPair s k).1 : ℝ) +
+            ((s : ℝ) + 1) * ((rightBlockPair s k).2 : ℝ) +
+            c * (((rightBlockPair s k).1 : ℝ) + ((rightBlockPair s k).2 : ℝ))
+          = (((s : ℝ) + 2) + c) * ((rightBlockPair s k).1 : ℝ) +
+              (((s : ℝ) + 1) + c) * ((rightBlockPair s k).2 : ℝ) := by ring
+        _ = lam * (((rightBlockPair s k).1 : ℝ) + c * ((rightBlockPair s k).2 : ℝ)) := by
+            rw [hstep1, hstep2]; ring
+        _ = lam * ((2 + c) * lam ^ k) := by rw [ih]
+        _ = (2 + c) * lam ^ (k + 1) := by rw [pow_succ]; ring
+  have hle : ((rightBlockPair s r).2 : ℝ) ≤ ((rightBlockPair s r).1 : ℝ) := by
+    exact_mod_cast rightBlockPair_snd_le_fst s r
+  have hnonneg : (0 : ℝ) ≤ ((rightBlockPair s r).2 : ℝ) := Nat.cast_nonneg _
+  have hpow_pos : (0 : ℝ) < lam ^ r := pow_pos (by linarith) r
+  have h1 := hlin r
+  nlinarith
+
+/-- **Universal Left Eigenvalue Theorem (`∀ s r : ℕ`)**:
+    symmetrically, for every `d = s + 1 ≥ 1` (`α = 1 / (d + 1) ∈ (0, 1/2]`) and every `r : ℕ`,
+    `B(1 + r, 1 + r*(s + 1)) ≥ R` with `(R : ℝ) ≥ λ_s ^ r`. -/
+theorem switching_left_eigenvalue_bound (s r : ℕ) :
+    ∃ R : ℕ, AttainsFewnomialBound (1 + r) (1 + r * (s + 1)) R ∧
+      (switchingEigenvalue s) ^ r ≤ (R : ℝ) := by
+  refine ⟨(leftBlockPair s r).1, (switchable_leftBlock_iter s r).toSparseSystem, ?_⟩
+  set lam : ℝ := switchingEigenvalue s
+  have hlam_gt : (2 : ℝ) < lam := by
+    have h1 := switchingEigenvalue_gt_brs s
+    have hs : (0 : ℝ) ≤ (s : ℝ) := Nat.cast_nonneg s
+    linarith
+  have hlam_sq : lam ^ 2 = ((s : ℝ) + 3) * lam - 1 := switchingEigenvalue_sq s
+  have hs1_pos : (0 : ℝ) < (s : ℝ) + 1 := by positivity
+  set c : ℝ := (lam - ((s : ℝ) + 2)) / ((s : ℝ) + 1)
+  have hc_pos : 0 < c := div_pos (by have := switchingEigenvalue_gt_brs s; linarith) hs1_pos
+  have hc_lt1 : c < 1 := by
+    dsimp [c]
+    rw [div_lt_one hs1_pos]
+    have hmul : (lam - ((s : ℝ) + 2)) * lam = lam - 1 := by nlinarith
+    have hlt : lam - ((s : ℝ) + 2) < 1 := by nlinarith
+    linarith
+  have hlin : ∀ k : ℕ,
+      ((leftBlockPair s k).1 : ℝ) + c * ((leftBlockPair s k).2 : ℝ) =
+        (2 + c) * lam ^ k := by
+    intro k
+    induction k with
+    | zero => simp [leftBlockPair]
+    | succ k ih =>
+      simp only [leftBlockPair, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+      have hc_mul : ((s : ℝ) + 1) * c = lam - ((s : ℝ) + 2) := by
+        dsimp [c]; field_simp [hs1_pos.ne']
+      have hstep1 : ((s : ℝ) + 2) + ((s : ℝ) + 1) * c = lam := by linarith
+      have hstep2 : 1 + c = lam * c := by
+        have hmul_s : ((s : ℝ) + 1) * (1 + c) = ((s : ℝ) + 1) * (lam * c) := by
+          have : ((s : ℝ) + 1) * (lam * c) = lam * (((s : ℝ) + 1) * c) := by ring
+          rw [this, hc_mul]
+          have : ((s : ℝ) + 1) * (1 + c) = ((s : ℝ) + 1) + ((s : ℝ) + 1) * c := by ring
+          rw [this, hc_mul]
+          nlinarith
+        exact mul_left_cancel₀ hs1_pos.ne' hmul_s
+      calc
+        ((s : ℝ) + 2) * ((leftBlockPair s k).1 : ℝ) + ((leftBlockPair s k).2 : ℝ) +
+            c * (((s : ℝ) + 1) * ((leftBlockPair s k).1 : ℝ) + ((leftBlockPair s k).2 : ℝ))
+          = (((s : ℝ) + 2) + ((s : ℝ) + 1) * c) * ((leftBlockPair s k).1 : ℝ) +
+              (1 + c) * ((leftBlockPair s k).2 : ℝ) := by ring
+        _ = lam * (((leftBlockPair s k).1 : ℝ) + c * ((leftBlockPair s k).2 : ℝ)) := by
+            rw [hstep1, hstep2]; ring
+        _ = lam * ((2 + c) * lam ^ k) := by rw [ih]
+        _ = (2 + c) * lam ^ (k + 1) := by rw [pow_succ]; ring
+  have hle : ((leftBlockPair s r).2 : ℝ) ≤ ((leftBlockPair s r).1 : ℝ) := by
+    exact_mod_cast leftBlockPair_snd_le_fst s r
+  have hnonneg : (0 : ℝ) ≤ ((leftBlockPair s r).2 : ℝ) := Nat.cast_nonneg _
+  have hpow_pos : (0 : ℝ) < lam ^ r := pow_pos (by linarith) r
+  have h1 := hlin r
+  nlinarith
 
 end MonomialSwitching

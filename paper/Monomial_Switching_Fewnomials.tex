@@ -32,8 +32,8 @@
 
 \title[Universal $d$-Fold Monomial Switching for Fewnomial Lower Bounds]{%
 Universal $d$-Fold Monomial Switching:\\
-Pure Lean~4 Fewnomial Lower Bounds, Exact Crossover Windows,\\
-and Off-Diagonal Exponential Dominance}
+All-Dimension Super-BRS Bounds and Global Off-Diagonal\\
+Asymptotic Dominance in Pure Lean~4}
 
 \author{Ivan Besevic}
 \date{November 29, 2026}
@@ -41,21 +41,23 @@ and Off-Diagonal Exponential Dominance}
 \begin{document}
 
 \begin{abstract}
-We introduce a dimension-raising algebraic-analytic operator---\emph{universal $d$-fold monomial switching}---for constructing sparse real polynomial systems with many nondegenerate positive roots, and formalize it completely in Lean~4.36.0 using strictly the three standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, zero \texttt{native\_decide}, and no tropical geometry.
+We introduce a dimension-raising algebraic-analytic operator---\emph{universal $d$-fold monomial switching}---for constructing sparse real polynomial systems with many nondegenerate positive roots, and formalize the entire theory in Lean~4.36.0 (50 audited declarations strictly on \texttt{[propext, Classical.choice, Quot.sound]}, zero \texttt{sorry}, zero \texttt{native\_decide}, zero tropical geometry).
 
 Given any $n$-variable Laurent system supported on at most $n+k+1$ monomials (including $1$) that has $R_{\mathrm{on}}$ nondegenerate positive roots and $R_{\mathrm{off}}$ nondegenerate positive roots after deleting one distinguished non-constant monomial $m_*(x)$, replacing $m_*(x)$ by $m_*(x)z$ and adjoining a telescoping $(n+1)$-th switching equation $P_d(x,z)=0$ in $d\ge 1$ powers $z^M, z^{2M}, \dots, z^{dM}$ yields a switchable $(n+1)$-variable system of codimension $k+d-1$ satisfying the closed recurrence
 \[
 (n,\,k,\,R_{\mathrm{on}},\,R_{\mathrm{off}}) \;\longmapsto\; \bigl(n+1,\; k+d-1,\; d R_{\mathrm{on}} + R_{\mathrm{off}},\; (d-1) R_{\mathrm{on}} + R_{\mathrm{off}}\bigr).
 \]
-Iterating this operator on the linear bivariate base $B(2,k)\ge 3k$ ($R_{\mathrm{off}}=3k-3$ for $k\ge 2$) yields unconditional pure-Lean~4 lower bounds for genuine polynomial systems (\texttt{AttainsFewnomialBound}). Comparing these bounds against the exact dynamic-programming optimum over all monomial-sharing products of Bihan--Rojas--Sottile circuits ($B(d,1)\ge d+1$), univariate Descartes systems ($B(1,d)\ge d+1$), El~Hilany's tropical system ($B(2,2)\ge 7$), and the finite cyclic-polytope bounds of Bihan--Santos--Spaenlehauer (SIAGA~2018, Theorem~B), together with their asymptotic log-concave envelope (SIAGA~2018, Theorem~D), establishes:
+Iterating this single operator on the 1D base $x^2-3x+2=0$ and the linear bivariate base $B(2,k)\ge 3k$ yields unconditional pure-Lean~4 lower bounds (\texttt{AttainsFewnomialBound}) that strictly surpass the four-source published benchmark of Bihan--Rojas--Sottile~(2007), univariate Descartes products, El~Hilany~(2017) products, and Bihan--Santos--Spaenlehauer~(SIAGA~2018, Theorems~B and~D):
 \begin{itemize}
-\item finite-dimensional improvements over all products of these four published sources: $B(3,3)\ge 15$ (vs.\ $14$), $B(5,4)\ge 63$ (vs.\ $49$), $B(5,5)\ge 102$ (vs.\ $98$), $B(5,6)\ge 165$ (vs.\ $147$), and $B(7,7)\ge 699$ (vs.\ $686$);
-\item the $3$-dimensional quadratic band $B(3,k)\ge 3(\lfloor k/2\rfloor+1)(\lceil k/2\rceil+1)-3$ ($\forall k\ge 2$), surpassing the four-source DP optimum on the exact window $2\le k\le 14$ (superseded at $k=15$ by Descartes' $6^3=216>213$);
-\item linear codimension-$2$ and codimension-$3$ families $B(n,2)\ge 3n$ ($\forall n\ge 2$; winning on $3\le n\le 7$, superseded at $n=8$ by BRS $5\cdot 5=25>24$) and $B(n,3)\ge 9n-12$ ($\forall n\ge 3$; winning on $3\le n\le 9$, superseded at $n=10$ by BRS $4\cdot 4\cdot 5=80>78$);
-\item the tropical-free Fibonacci diagonal $B(n,n)\ge 3 F_{2n-1}$ ($\forall n\ge 2$, asymptotic base $\varphi^2=(3+\sqrt{5})/2\approx 2.618034 < \sqrt{7}$), plus the conditional odd-diagonal bound $B(2m+3,2m+3)\ge 15\cdot 7^m > 14\cdot 7^m$ ($\forall m\ge 0$) when combined with El~Hilany's $B(2,2)\ge 7$;
-\item \textbf{eleven off-diagonal exponential families} $B(nr,kr)\ge b^r$ ($\forall r\ge 1$)---from $B(5r,6r)\ge 165^r$ ($+1.07\%$ per $r$) to $B(3r,6r)\ge 45^r$ ($+21.67\%$) and $B(3r,7r)\ge 57^r$ ($+23.41\%$)---strictly surpassing both the dual-certified $3$-brick LP optimum and the full Bihan--Santos--Spaenlehauer (2018) + El~Hilany + BRS/Descartes log-concave asymptotic envelope for \emph{every} $r\ge 1$, improving that envelope across $\alpha=d/(d+k)\in (1/7,1/2)\cup(1/2,5/6)$ (and $(0.1429,0.4563)\cup(0.5507,0.8333)$ purely in Lean~4 without $B(2,2)\ge 7$).
+\item \textbf{All-$n$ super-BRS codimension-$2$ and codimension-$3$ bounds:} $B(n,2)\ge \lfloor (n+3)^2/4\rfloor - 1$ ($\forall n\ge 3$, exceeding BRS's $\lfloor (n+2)^2/4\rfloor$ by $+\lfloor (n+1)/2\rfloor$ for \emph{every} $n\ge 3$, e.g.\ $B(6,2)\ge 19$, $B(8,2)\ge 29$, $B(16,2)\ge 89$) and a cubic family $B(n,3)\ge a_1 a_2 a_3 + (a_1-1)a_3 - a_1 \sim \frac{n^3}{27} + \frac{5n^2}{9}$ ($\forall n\ge 4$, exceeding BRS by $+\frac{2}{9}n^2$ for \emph{every} $n\ge 4$, e.g.\ $B(6,3)\ge 45$, $B(8,3)\ge 72$, $B(10,3)\ge 115$, $B(16,3)\ge 329$), with \emph{no crossover};
+\item \textbf{Universal symmetric eigenvalue theorem ($\forall d\ge 2$):} composing one $d=2$ lift with $s=d-1$ lifts of $d=1$ (block matrix $M_s = \bigl(\begin{smallmatrix}s+2 & s+1\\ 1 & 1\end{smallmatrix}\bigr)$, $\Delta n = d, \Delta k = 1$) or applying a single $d+1$ lift ($N_{s+2} = \bigl(\begin{smallmatrix}s+2 & 1\\ s+1 & 1\end{smallmatrix}\bigr)$, $\Delta n = 1, \Delta k = d$) both share the exact dominant eigenvalue $\lambda_s = \frac{(d+2)+\sqrt{(d+2)^2-4}}{2} > d+1$, proving in pure Lean~4 that
+\[
+\xi_{d,1} \;=\; \xi_{1,d} \;\ge\; \left(\frac{(d+2)+\sqrt{(d+2)^2-4}}{2}\right)^{\frac{1}{d+1}} \;>\; (d+1)^{\frac{1}{d+1}} \qquad (\forall d\ge 2).
+\]
+By log-concavity, this strictly improves the full BSS~(2018) + El~Hilany + BRS/Descartes asymptotic envelope at \emph{every} off-diagonal ratio $\alpha = d/(d+k)\in (0,\frac{1}{2})\cup(\frac{1}{2},1)$ (and across $(0,0.4796)\cup(0.5204,1)$, i.e.\ $95.9\%$ of $(0,1)$, purely in Lean~4 without invoking $B(2,2)\ge 7$);
+\item \textbf{Finite odd-diagonal and low-dimensional records:} $B(3,3)\ge 15$ (vs.\ $14$), $B(5,4)\ge 63$ (vs.\ $49$), $B(5,5)\ge 102$ (vs.\ $98$), $B(5,6)\ge 165$ (vs.\ $147$), $B(7,7)\ge 699$ (vs.\ $686$), the $3$D quadratic band $B(3,k)$ ($k\in\{2,\dots,14\}$), the tropical-free Fibonacci diagonal $B(n,n)\ge 3 F_{2n-1}$, and the conditional odd-diagonal bound $B(2m+3,2m+3)\ge 15\cdot 7^m$ ($\forall m\ge 0$).
 \end{itemize}
-Diagonal powers $B(3r,3r)\ge 15^r$, $B(5r,5r)\ge 102^r$, and $B(7r,7r)\ge 699^r$ exceed products built from El~Hilany's $B(2,2)\ge 7$ only at $r=1$ (for $r\ge 2$, even-dimensional powers of $7$ overtake them). Explicit 2D, 3D, and 4D integer-exponent realizations are independently certified at 260-digit precision (\texttt{mpmath}, relative residuals $\le 1.01\times 10^{-185}$).
+At the diagonal $\alpha=\frac{1}{2}$, products of El~Hilany's $B(2,2)\ge 7$ retain the asymptotic lead ($\sqrt{7}\approx 2.6458 > \varphi^2\approx 2.6180$). Explicit 1D--6D integer-exponent realizations---including $B(3,3)\ge 15$, $B(4,3)\ge 24$, and the circuit-seeded $6$-dimensional system $B(6,2)\ge 19$---are independently certified at 260-digit precision (\texttt{mpmath}, relative residuals $\le 1.01\times 10^{-185}$).
 \end{abstract}
 
 \maketitle
@@ -71,7 +73,7 @@ Published lower bounds have relied on four main families and their monomial-shar
 \item \textbf{Circuits and BRS products:} For $k=1$, Bihan~\cite{Bihan2007} proved the sharp value $B(n,1) = n+1$ ($\forall n\ge 1$). Products over partitions $n = d_1+\dots+d_k$ give the Bihan--Rojas--Sottile (BRS) bound~\cite{BihanRojasSottile2007} $B(n,k)\ge \prod_{i=1}^k (d_i+1)$.
 \item \textbf{Univariate Descartes products:} Symmetrically, $B(1,d)=d+1$ ($\forall d\ge 1$) yields $B(n,k)\ge \prod_{j=1}^n (e_j+1)$ for any partition $k = e_1+\dots+e_n$.
 \item \textbf{Tropical patchworking:} Haas~\cite{Haas2002} constructed $B(2,2)\ge 5$, and El~Hilany~\cite{ElHilany2017} constructed $B(2,2)\ge 7$ via non-transversal tropical patchworking (showing also that transversal patchworking peaks at $6$). Products built from $B(2,2)\ge 7$ and $B(1,1)=2$ yield $B(2m,2m)\ge 7^m$ and $B(2m+1,2m+1)\ge 2\cdot 7^m$ (asymptotic diagonal base $\sqrt{7}\approx 2.645751$).
-\item \textbf{Polyhedral cyclic-polytope constructions (BSS~2018):} Bihan and Spaenlehauer~\cite{BihanSpaenlehauer2015} and Bihan, Santos, and Spaenlehauer~\cite{BihanSantosSpaenlehauer2018} developed positively decorable subcomplexes of boundary complexes of cyclic polytopes. Letting $D_{i,j} = \sum_{\ell=0}^{\min(i,j)} 2^\ell \binom{i}{\ell}\binom{j}{\ell}$ be the Delannoy numbers and $F_{i,j} := D_{i,j}+D_{i-1,j-1}$, their \textbf{Theorem~B} (Corollary~5.9 and Remark~5.10 in~\cite{BihanSantosSpaenlehauer2018}, with $i\ge 2$ for the odd-dimension cyclic complex) gives
+\item \textbf{Polyhedral cyclic-polytope constructions (BSS~2018):} Bihan and Spaenlehauer~\cite{BihanSpaenlehauer2015} and Bihan, Santos, and Spaenlehauer~\cite{BihanSantosSpaenlehauer2018} developed positively decorable subcomplexes of boundary complexes of cyclic polytopes. Letting $D_{i,j} = \sum_{\ell=0}^{\min(i,j)} 2^\ell \binom{i}{\ell}\binom{j}{\ell}$ be the Delannoy numbers and $F_{i,j} := D_{i,j}+D_{i-1,j-1}$, their \textbf{Theorem~B} (Corollary~5.9 and Remark~5.10 in~\cite{BihanSantosSpaenlehauer2018}) gives
 \begin{equation}\label{eq:bss-thmB}
 \begin{aligned}
 B(2i-1,2j)&\ge F_{i,j}\ \ (i\ge 2,\ j\ge 1), &
@@ -86,7 +88,7 @@ and their \textbf{Theorem~D} (Theorem~6.2 and Corollary~6.3 in~\cite{BihanSantos
 \left(\frac{\sqrt{d^2+k^2}+k}{d}\right)^{\frac{d}{2(d+k)}}
 \left(\frac{\sqrt{d^2+k^2}+d}{k}\right)^{\frac{k}{2(d+k)}}.
 \end{equation}
-By log-concavity of $\alpha\mapsto \xi_{\alpha,1-\alpha}$, taking the upper concave envelope of $\log \xi^{\mathrm{BSS}}$ together with $B(2,2)\ge 7$ and BRS/Descartes improved the previously known asymptotic lower bounds across $\alpha\in(0.2,0.5)\cup(0.5,0.8)$.
+By log-concavity of $\alpha\mapsto \xi_{\alpha,1-\alpha}$, taking the upper concave envelope of $\log \xi^{\mathrm{BSS}}$ together with $B(2,2)\ge 7$ and BRS/Descartes improved previously known asymptotic lower bounds across $\alpha\in(0.2,0.5)\cup(0.5,0.8)$.
 \end{itemize}
 
 In this paper we introduce an elementary, tropical-free dimension-raising mechanism---the \emph{universal $d$-fold monomial-switching lift}---and formalize the entire theory from first principles in Lean~4.36.0. A single auxiliary variable $z>0$ and a telescoping switching polynomial $P_d(x,z)$ switch one distinguished monomial $m_*(x)$ ``OFF'' ($z\approx 0$, yielding $R_{\mathrm{off}}$ roots) and ``ON'' across $d$ distinct positive levels $z\approx 1, 1+\eta, \dots, 1+(d-1)\eta$ (yielding $d R_{\mathrm{on}}$ roots), while deleting the top monomial $z^{dM}$ from $P_d$ collapses $P_d$ to a nonzero scalar multiple of $P_{d-1}$. Hence the operator is \emph{closed under arbitrary iteration} in dimension and codimension.
@@ -97,78 +99,80 @@ In this paper we introduce an elementary, tropical-free dimension-raising mechan
 Let $F(x)=0$ be an $n$-variable Laurent system supported on $S\subset \Z^n$ with $0\in S$ and $|S|\le n+k+1$, and let $w_*\in S\setminus\{0\}$ be a distinguished non-constant monomial. Suppose $F(x)=0$ has $R_{\mathrm{on}}$ distinct nondegenerate positive roots and the deleted system $F_{\mathrm{off}}(x)=0$ (obtained by setting the coefficient of $x^{w_*}$ to $0$ in every equation) has $R_{\mathrm{off}}$ distinct nondegenerate positive roots. Then for every integer $d\ge 1$, there exists an $(n+1)$-variable Laurent system supported on $S'\subset\Z^{n+1}$ with $0\in S'$, $|S'|\le (n+1)+(k+d-1)+1$, and a distinguished monomial $w'_*\in S'\setminus\{0\}$ whose ON state has $d R_{\mathrm{on}} + R_{\mathrm{off}}$ distinct nondegenerate positive roots and whose OFF state has $(d-1) R_{\mathrm{on}} + R_{\mathrm{off}}$ distinct nondegenerate positive roots.
 \end{theorem}
 
-Combined with uniform denominator clearing (\texttt{HasLaurentSystem.toSparseSystem}) and our switchable bivariate linear base (\texttt{bivariate\_codim\_switchable}), Theorem~\ref{thm:lift} yields the following unconditional pure-Lean~4 lower bounds for genuine polynomial systems:
+Composing Theorem~\ref{thm:lift} into two $2\times 2$ unimodular block operators yields our two flagship all-dimension and asymptotic theorems, both formally proved in pure Lean~4:
 
-\begin{theorem}[Pure Lean~4 Fewnomial Lower Bounds; \texttt{MonomialSwitching.Records}]\label{thm:bounds}
-Every bound below is formally proved in Lean~4.36.0 to be realized by a genuine polynomial system in $\R[x_1,\dots,x_n]$ supported on at most $n+k+1$ shared monomials with pairwise distinct nondegenerate positive roots ($\det J\ne 0$):
+\begin{theorem}[All-$n$ Super-BRS Codim-$2/3$ Bounds; \texttt{Records.lean}]\label{thm:superbrs}
+Every bound below is realized by a genuine polynomial system in $\R[x_1,\dots,x_n]$ supported on at most $n+k+1$ shared monomials with distinct nondegenerate positive roots:
 \begin{enumerate}
-\item \textbf{Circuit bound ($\forall n\ge 1$):} $B(n,1)\ge n+1$ (\texttt{bihan\_circuit\_bound}).
-\item \textbf{3D quadratic band ($\forall k\ge 2$):}
+\item \textbf{Quadratic codimension-$2$ bound ($\forall n\ge 3$; \texttt{bound\_Bn2\_quadratic}):}
 \[
-B(3,k)\;\ge\; 3\bigl(\lfloor k/2\rfloor + 1\bigr)\bigl(\lceil k/2\rceil + 1\bigr) - 3
-\qquad (\texttt{bound\_B3k\_quadratic}).
+B(n,2) \;\ge\; \left\lfloor \frac{(n+3)^2}{4}\right\rfloor - 1,
 \]
-In particular, $B(3,2)\ge 9$, $B(3,3)\ge 15$, $B(3,4)\ge 24$, $B(3,5)\ge 33$, $B(3,6)\ge 45$, and $B(3,7)\ge 57$.
-\item \textbf{Universal Fibonacci diagonal ($\forall n\ge 2$):}
+strictly surpassing Bihan--Rojas--Sottile's $\lfloor (n+2)^2/4\rfloor$ by $+\lfloor (n+1)/2\rfloor$ for \emph{every} $n\ge 3$ (e.g.\ $B(6,2)\ge 19$, $B(8,2)\ge 29$, $B(10,2)\ge 41$, $B(12,2)\ge 55$, $B(16,2)\ge 89$), with no crossover. (At $n=3,4$, our bivariate-seeded $3n$ gives $B(3,2)\ge 9$ and $B(4,2)\ge 12$.)
+\item \textbf{Cubic codimension-$3$ bound ($\forall n\ge 4$; \texttt{bound\_Bn3\_cubic}):}
+setting $q = \lfloor (n+4)/3\rfloor$, $r = (n+4)\bmod 3$, $a_1 = q + [r\ge 1]$, $a_2 = q$, $a_3 = q + [r=2]$ ($a_1+a_2+a_3 = n+4$),
 \[
-B(n,n)\;\ge\; 3 F_{2n-1}
-\qquad (\texttt{fibonacci\_diagonal\_bound}),
+B(n,3) \;\ge\; a_1 a_2 a_3 + (a_1 - 1) a_3 - a_1 \;=\; \frac{n^3}{27} + \frac{5n^2}{9} + O(n),
 \]
-where $F_1=F_2=1$, $F_{m+2}=F_{m+1}+F_m$. In particular, $B(3,3)\ge 15$, $B(4,4)\ge 39$, $B(5,5)\ge 102$, and $B(7,7)\ge 699$, with asymptotic growth $3 F_{2n-1} \sim \frac{3}{\sqrt{5}}\varphi^{2n-1} \approx 0.829\cdot (2.618034)^n$.
-\item \textbf{Higher-dimensional and linear codim-$2/3$ families:} $B(5,4)\ge 63$, $B(5,6)\ge 165$, $B(n,2)\ge 3n$ ($\forall n\ge 2$; giving $B(4,2)\ge 12$, $B(5,2)\ge 15$), and $B(n,3)\ge 9n-12$ ($\forall n\ge 3$; giving $B(4,3)\ge 24$, $B(5,3)\ge 33$).
-\item \textbf{Diagonal and off-diagonal exponential product families ($\forall r\ge 1$):}
-\begin{align*}
-B(3r,3r)&\ge 15^r, & B(5r,5r)&\ge 102^r, & B(7r,7r)&\ge 699^r,\\
-B(3r,2r)&\ge 9^r, & B(4r,2r)&\ge 12^r, & B(5r,2r)&\ge 15^r,\\
-B(4r,3r)&\ge 24^r, & B(5r,3r)&\ge 33^r, & B(3r,4r)&\ge 24^r,\\
-B(3r,5r)&\ge 33^r, & B(3r,6r)&\ge 45^r, & B(3r,7r)&\ge 57^r,\\
-B(5r,4r)&\ge 63^r, & B(5r,6r)&\ge 165^r.
-\end{align*}
+strictly surpassing BRS's $\frac{n^3}{27}+\frac{n^2}{3}+O(n)$ by $+\frac{2}{9}n^2$ for \emph{every} $n\ge 4$ (e.g.\ $B(8,3)\ge 72$, $B(10,3)\ge 115$, $B(12,3)\ge 169$, $B(16,3)\ge 329$; and for $n=3,\dots,7$, lifting from $B(2,2)=(6,3)$ gives $15, 24, 33, 45, 57$).
 \end{enumerate}
 \end{theorem}
 
-\begin{corollary}[Conditional Odd-Diagonal Product Bound]\label{cor:odd}
-Assuming El~Hilany's tropical construction~\cite{ElHilany2017} as the hypothesis \texttt{HasLaurentSystem 2 2 7}, monomial-sharing multiplication with our unconditional $B(3,3)\ge 15$ yields (\texttt{conditional\_odd\_diagonal\_15\_mul\_7\_pow}):
+\begin{theorem}[Universal Symmetric Eigenvalue Dominance ($\forall d\ge 1$)]\label{thm:eigenvalues}
+For every integer $s\ge 0$ (slope $d = s+1\ge 1$), define (\texttt{switching\_\allowbreak right/\allowbreak left\_\allowbreak eigenvalue\_\allowbreak bound})
 \[
-B(2m+3,\, 2m+3) \;\ge\; 15\cdot 7^m \;>\; 14\cdot 7^m \qquad (\forall m\ge 0),
+\lambda_s \;:=\; \frac{(s+3) + \sqrt{(s+3)^2 - 4}}{2} \;>\; s+2 \;=\; d+1.
 \]
-improving the product bound built from $B(2,2)\ge 7$ and $B(1,1)=2$ by a strict factor of $15/14$ ($+7.14\%$) in \emph{every} odd dimension $n\ge 3$.
-\end{corollary}
+Then for every integer $r\ge 0$, there exist genuine polynomial systems certifying
+\[
+B\bigl(1 + r d,\; 1 + r\bigr) \;\ge\; \lambda_s^r
+\qquad\text{and}\qquad
+B\bigl(1 + r,\; 1 + r d\bigr) \;\ge\; \lambda_s^r.
+\]
+Consequently, for \emph{every} integer $d\ge 2$,
+\[
+\xi_{d,1} \;=\; \xi_{1,d} \;\ge\; \left(\frac{(d+2) + \sqrt{(d+2)^2 - 4}}{2}\right)^{\frac{1}{d+1}} \;>\; (d+1)^{\frac{1}{d+1}}.
+\]
+\end{theorem}
 
-\subsection{Exact Crossover Windows and Comparison with BSS~(2018)}
+\begin{theorem}[Additional Finite, Diagonal, and Conditional Bounds; \texttt{MonomialSwitching.Records}]\label{thm:bounds}
+Pure Lean~4 further certifies:
+\begin{enumerate}
+\item \textbf{Circuit bound ($\forall n\ge 1$):} $B(n,1)\ge n+1$ (\texttt{bihan\_circuit\_bound}).
+\item \textbf{3D quadratic band ($\forall k\ge 2$):} $B(3,k)\ge 3(\lfloor k/2\rfloor+1)(\lceil k/2\rceil+1)-3$ (\texttt{bound\_B3k\_quadratic}), giving $B(3,2)\ge 9$, $B(3,3)\ge 15$, $B(3,4)\ge 24$, $B(3,5)\ge 33$, $B(3,6)\ge 45$, $B(3,7)\ge 57$.
+\item \textbf{Universal Fibonacci diagonal ($\forall n\ge 2$):} $B(n,n)\ge 3 F_{2n-1}$ (\texttt{fibonacci\_diagonal\_bound}, asymptotic base $\varphi^2=(3+\sqrt{5})/2\approx 2.618034$), giving $B(3,3)\ge 15$, $B(4,4)\ge 39$, $B(5,5)\ge 102$, $B(7,7)\ge 699$, plus $B(5,4)\ge 63$ and $B(5,6)\ge 165$.
+\item \textbf{Conditional odd-diagonal product (\texttt{conditional\_odd\_diagonal\_15\_mul\_7\_pow}):} given El~Hilany's \texttt{HasLaurentSystem 2 2 7}, $B(2m+3, 2m+3)\ge 15\cdot 7^m > 14\cdot 7^m$ ($\forall m\ge 0$, $+7.14\%$ for every odd dimension $n\ge 3$).
+\end{enumerate}
+\end{theorem}
 
-Let $C_{\mathrm{DP}}(n,k)$ denote the maximum positive-root lower bound achievable at $(n,k)$ by arbitrary monomial-sharing products (with monotonicity in $n$ and $k$) of the four published building-block families:
+\subsection{Comparison Against the Four-Source Published Benchmark (Incl.\ BSS~2018)}
+
+Let $C_{\mathrm{DP}}(n,k)$ denote the exact dynamic-programming maximum at $(n,k)$ over arbitrary monomial-sharing products (with monotonicity in $n,k$) of the four published building-block families:
 \[
 \mathcal{A}_{4} \;=\; \bigl\{(2,2)\mapsto 7\bigr\}
 \;\cup\; \bigl\{(d,1)\mapsto d+1\bigr\}
 \;\cup\; \bigl\{(1,d)\mapsto d+1\bigr\}
-\;\cup\; \bigl\{\text{BSS (2018) Theorem~B~\eqref{eq:bss-thmB}}\bigr\}.
+\;\cup\; \bigl\{\text{BSS (2018) Theorem~B~\eqref{eq:bss-thmB}}\bigr\},
 \]
-Let $M^*(n,k)$ denote the continuous log-space linear-programming (LP) optimum along the ray $(nr, kr)$ over the three classical product bricks $\mathcal{A}_3 = \{(2,2)\mapsto 7,\ (d,1)\mapsto d+1,\ (1,d)\mapsto d+1\}$, and let $H_{\mathrm{BSS+cls}}(n,k) := \bigl(\xi^{\mathrm{env}}_{n,k}\bigr)^{n+k}$ denote the stronger asymptotic benchmark obtained from the upper log-concave envelope $\xi^{\mathrm{env}}$ of $\mathcal{A}_3$ together with the full Bihan--Santos--Spaenlehauer~\eqref{eq:bss-thmD} Theorem~D curve $\alpha\mapsto \xi^{\mathrm{BSS}}_{\alpha,1-\alpha}$.
+and let $\xi^{\mathrm{SOTA}}_{2018}(\alpha)$ be the upper log-concave envelope of $\mathcal{A}_3 = \{(2,2)\mapsto 7,\ (d,1)\mapsto d+1,\ (1,d)\mapsto d+1\}$ together with the full BSS~(2018) Theorem~D curve~\eqref{eq:bss-thmD}.
 
-\begin{proposition}[Exact Validity Windows, Four-Source DP, and All-$r$ Off-Diagonal Dominance]\label{prop:crossovers}
-Comparing Theorem~\ref{thm:bounds} against $C_{\mathrm{DP}}(n,k)$, $M^*(n,k)$, and $H_{\mathrm{BSS+cls}}(n,k)$ (all verified in \texttt{scripts/\allowbreak verify\_\allowbreak switching\_\allowbreak records.py}) establishes:
+\begin{proposition}[Four-Source Finite DP and Global Off-Diagonal Envelope Dominance]\label{prop:crossovers}
+All comparisons below are verified programmatically in \texttt{scripts/\allowbreak verify\_\allowbreak switching\_\allowbreak records.py}:
 \begin{enumerate}
-\item \textbf{Four-source finite DP:} Including all finite BSS~(2018) Theorem~B bounds~\eqref{eq:bss-thmB} alongside $\mathcal{A}_3$ alters $0$ entries of $C_{\mathrm{DP}}(n,k)$ throughout $1\le n, k\le 15$. (For instance, on the diagonal, Theorem~B gives OEIS~\texttt{A110110}: $4, 8, 18, 38, 88, 192, 450, 1002$ for $n=2,\dots,9$.)
-\item \textbf{3D quadratic band $B(3,k)$:} $3(\lfloor k/2\rfloor+1)(\lceil k/2\rceil+1)-3 > C_{\mathrm{DP}}(3,k)$ holds precisely for $k\in\{2,3,\dots,14\}$ (at $k=14$: $189 > 180$). Starting at $k=15$, the $3$-variable univariate Descartes product overtakes it: $6\cdot 6\cdot 6 = 216 > 213$.
-\item \textbf{Codimension-$2$ band $B(n,2)\ge 3n$:} $3n > C_{\mathrm{DP}}(n,2)$ holds precisely for $n\in\{3,4,5,6,7\}$ (at $n=7$: $21 > 20$). At $n=2$, El~Hilany achieves $7>6$; starting at $n=8$, BRS overtakes $3n$ via $5\cdot 5 = 25 > 24$.
-\item \textbf{Codimension-$3$ band $B(n,3)\ge 9n-12$:} $9n-12 > C_{\mathrm{DP}}(n,3)$ holds precisely for $n\in\{3,4,\dots,9\}$ (at $n=9$: $69 > 64$). Starting at $n=10$, BRS overtakes it via $4\cdot 4\cdot 5 = 80 > 78$.
-\item \textbf{Diagonal powers $15^r, 102^r, 699^r$:} Each strictly exceeds products built from El~Hilany's $B(2,2)\ge 7$ \emph{only at $r=1$} ($15>14$, $102>98$, $699>686$). For every $r\ge 2$, the even-dimensional product $7^{\lfloor rn/2\rfloor}\cdot 2^{rn\bmod 2}$ is larger (at $r=2$: $225 < 343 = 7^3$, $10\,404 < 16\,807 = 7^5$, $488\,601 < 823\,543 = 7^7$).
-\item \textbf{Eleven off-diagonal exponential rays ($\forall r\ge 1$) and log-concave envelope:} Every base $b$ in Table~\ref{tab:lp-rays} strictly exceeds both the dual-certified $3$-brick LP optimum $M^*(n,k)$ (certified for all $d\ge 1$ by convexity of $d\mapsto du+v-\log(d+1)$) and the full BSS~(2018) Theorem~D + $\mathcal{A}_3$ log-concave envelope $H_{\mathrm{BSS+cls}}(n,k)$, with per-$r$ margins against $H_{\mathrm{BSS+cls}}$ ranging from $+1.07\%$ on $(5r,6r)$ to $+23.41\%$ on $(3r,7r)$. Taking the log-concave envelope improves $\xi^{\mathrm{env}}(\alpha)$ across
+\item \textbf{Four-source finite DP:} Including all finite BSS~(2018) Theorem~B bounds~\eqref{eq:bss-thmB} alongside $\mathcal{A}_3$ alters $0$ entries of $C_{\mathrm{DP}}(n,k)$ across $1\le n,k\le 15$.
+\item \textbf{Codimension $2$ and $3$ (all $n$, no crossover):} Combining Theorem~\ref{thm:superbrs} with $3n$ ($n=3,4$) and bivariate-lifted $B(n,3)$ ($n=3,\dots,7$) strictly surpasses $C_{\mathrm{DP}}(n,2)$ and $C_{\mathrm{DP}}(n,3)$ for every $n\ge 3$ tested (through $n=16$) and strictly surpasses BRS for \emph{every} $n\ge 3$.
+\item \textbf{3D band $B(3,k)$:} $3(\lfloor k/2\rfloor+1)(\lceil k/2\rceil+1)-3 > C_{\mathrm{DP}}(3,k)$ holds on $k\in\{2,\dots,14\}$ ($189>180$); at $k=15$, univariate Descartes overtakes it ($6^3 = 216 > 213$).
+\item \textbf{Global off-diagonal asymptotic dominance ($\forall \alpha \in (0,\frac{1}{2})\cup(\frac{1}{2},1)$):} For every integer $d\ge 2$, the eigenvalue bound $\lambda_{d-1}^{1/(d+1)}$ of Theorem~\ref{thm:eigenvalues} strictly exceeds $\xi^{\mathrm{SOTA}}_{2018}(\frac{d}{d+1}) = \xi^{\mathrm{SOTA}}_{2018}(\frac{1}{d+1})$ (Table~\ref{tab:eigenvalues}). Taking the log-concave envelope strictly surpasses $\xi^{\mathrm{SOTA}}_{2018}(\alpha)$ across the \emph{entire} punctured open unit interval
 \[
-\alpha = \frac{d}{d+k} \;\in\; \left(\frac{1}{7},\,\frac{1}{2}\right)\cup\left(\frac{1}{2},\,\frac{5}{6}\right) \;\approx\; (0.1429,\,0.5)\cup(0.5,\,0.8333)
+\alpha = \frac{d}{d+k} \;\in\; \left(0,\,\frac{1}{2}\right)\cup\left(\frac{1}{2},\,1\right)
 \]
-when combined with $B(2,2)\ge 7$, and across $(0.1429,\,0.4563)\cup(0.5507,\,0.8333)$ purely in Lean~4 without invoking $B(2,2)\ge 7$.
+when combined with El~Hilany's $B(2,2)\ge 7$ at $\alpha=\frac{1}{2}$, and across $(0,\,0.4796)\cup(0.5204,\,1)$ ($95.9\%$ of $(0,1)$) purely in Lean~4 without invoking $B(2,2)\ge 7$.
+\item \textbf{Diagonal boundary ($\alpha=\frac{1}{2}$):} Without invoking $B(2,2)\ge 7$, products of El~Hilany's $7$ retain the lead on even diagonals ($7, 49, 343$), on standalone odd diagonals $n\ge 9$ ($4802$ vs.\ $4791$), on diagonal powers $15^r, 102^r, 699^r$ for $r\ge 2$, and at $\alpha=\frac{1}{2}$ ($\sqrt{7}\approx 2.6458 > \varphi^2\approx 2.6180$).
 \end{enumerate}
 \end{proposition}
 
 \begin{remark}[Lean Scope, Prior Unpublished Preprints, and Post-2018 Literature Caveat]\label{rem:scope}
-Three methodological boundaries deserve explicit statement:
-\begin{itemize}\sloppy
-\item \emph{Lean vs.\ external comparisons:} Lean~4 formally certifies the lower-bound predicate \texttt{AttainsFewnomialBound n k R}. All comparisons against $C_{\mathrm{DP}}(n,k)$, $M^*(n,k)$, and $H_{\mathrm{BSS+cls}}(n,k)$ are external claims verified independently by exact dynamic programming, dual-certified LP, and log-concave hull computation in \texttt{scripts/\allowbreak verify\_\allowbreak switching\_\allowbreak records.py}.
-\item \emph{Published SOTA vs.\ author's prior preprints:} Published benchmarks in Tables~\ref{tab:comparison}--\ref{tab:lp-rays} come from~\cite{Bihan2007,BihanRojasSottile2007,ElHilany2017,BihanSantosSpaenlehauer2018} and univariate Descartes systems. Earlier incremental bounds $B(3,2)\ge 8$, $B(4,2)\ge 11$, $B(5,2)\ge 14$, and $B(4,3)\ge 16$ in companion repositories were the author's own unpublished preprints, not peer-reviewed literature, and are kept separate from $C_{\mathrm{DP}}(n,k)$.
-\item \emph{Post-2018 literature caveat:} Our literature search over 2019--2026 did not locate any published construction improving on the BSS~(2018) log-concave envelope or $B(3,3)\ge 14$; nevertheless, our automated benchmark formally compares strictly against the four published families in $\mathcal{A}_4$ and Theorem~D~\eqref{eq:bss-thmD}, and does not claim an exhaustive proof over all unpublished or specialized constructions post-2018.
-\end{itemize}
+Lean~4 formally certifies every lower-bound predicate \texttt{AttainsFewnomialBound n k R} and the eigenvalue inequality $\lambda_s > s+2$ (\texttt{switchingEigenvalue\_gt\_brs}). All comparisons against $C_{\mathrm{DP}}(n,k)$ and $\xi^{\mathrm{SOTA}}_{2018}$ are external claims verified in \texttt{scripts/\allowbreak verify\_\allowbreak switching\_\allowbreak records.py}. Earlier incremental bounds $B(3,2)\ge 8$, $B(4,2)\ge 11$, $B(5,2)\ge 14$, and $B(4,3)\ge 16$ in companion repositories were the author's own unpublished preprints, kept separate from $C_{\mathrm{DP}}(n,k)$. Finally, our literature search over 2019--2026 did not locate any published construction improving on the BSS~(2018) envelope or $B(3,3)\ge 14$; our automated benchmark formally covers strictly the four published families in $\mathcal{A}_4$ and Theorem~D~\eqref{eq:bss-thmD}.
 \end{remark}
 
 \section{Proof of the Universal $d$-Fold Monomial-Switching Lift}
@@ -195,179 +199,117 @@ Suppose $d\ge 1$ and $M\ge 2$.
 S' \;=\; \bigl\{(\alpha, 0) : \alpha\in S\setminus\{w_*\}\bigr\} \;\cup\; \{(w_*,1)\} \;\cup\; \bigl\{(0, jM) : 1\le j\le d\bigr\},
 \]
 which contains $0=(0,0)$ (since $w_*\ne 0$), contains $w'_* := (0, dM)\ne 0$, and satisfies $|S'|\le (|S|-1)+1+d \le (n+1)+(k+d-1)+1$.
-\item Because $M\ge 2$, the top monomial $w'_*=(0,dM)$ never occurs in $\widetilde{F}_1,\dots,\widetilde{F}_n$, and deleting $w'_*$ from $P_d$ satisfies the exact identity
-\[
-P_d^{\mathrm{off}}(x,z) \;=\; -r_{d-1}^M\, P_{d-1}(x,z)
-\]
-for every $d\ge 1$ (including $d=1$, where $r_0=1$ and $P_1^{\mathrm{off}} = -P_0$). Consequently, the OFF state of $\widetilde{F}_{d,\eta,M,\varepsilon}$ has the exact same set of nondegenerate positive roots as $\widetilde{F}_{d-1,\eta,M,\varepsilon}$.
+\item Because $M\ge 2$, the top monomial $w'_*=(0,dM)$ never occurs in $\widetilde{F}_1,\dots,\widetilde{F}_n$, and deleting $w'_*$ from $P_d$ satisfies the exact identity $P_d^{\mathrm{off}}(x,z) = -r_{d-1}^M\, P_{d-1}(x,z)$ for every $d\ge 1$ (including $d=1$, where $r_0=1$ and $P_1^{\mathrm{off}} = -P_0$). Consequently, the OFF state of $\widetilde{F}_{d,\eta,M,\varepsilon}$ has the exact same set of nondegenerate positive roots as $\widetilde{F}_{d-1,\eta,M,\varepsilon}$.
 \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-Since $0\in S$ and $w_*\ne 0$, $(0,0)\in S'$. The last coordinates of $(\alpha,0)$, $(w_*,1)$, and $(0,jM)$ are $0$, $1$, and $jM\ge 2$ respectively, so $w'_*=(0,dM)$ is disjoint from all supports of $\widetilde{F}_1,\dots,\widetilde{F}_n$ and from $\{0,(w_*,1)\}$. For $1\le j\le d-1$, separating the $i=d-1$ factor in $\prod_{i=j}^{d-1} r_i^M$ gives $c_j^{(d)} = -r_{d-1}^M c_j^{(d-1)}$, and similarly $c_*^{(d)} = -r_{d-1}^M c_*^{(d-1)}$. Since $-r_{d-1}^M < 0$ is nonzero, scaling the last row by $-r_{d-1}^M$ preserves both zeros and invertibility of the logarithmic Jacobian.
-\end{proof}
-
 \subsection{Three-Stage Banach-Contraction Persistence}
 
-By Lemma~\ref{lem:telescope}, Theorem~\ref{thm:lift} follows once we prove that for every $d\ge 0$:
+By Lemma~\ref{lem:telescope}, Theorem~\ref{thm:lift} follows from proving that for every $d\ge 0$:
 \begin{equation}\label{eq:quantified}
 \exists\,\eta_0>0,\ \forall\,\eta\in(0,\eta_0),\ \exists\,M_0,\ \forall\,M\ge M_0,\ \exists\,\varepsilon_0>0,\ \forall\,\varepsilon\in(0,\varepsilon_0),
 \end{equation}
-the system $\widetilde{F}_{d,\eta,M,\varepsilon}$ admits $d R_{\mathrm{on}} + R_{\mathrm{off}}$ pairwise distinct nondegenerate positive roots. Applying \eqref{eq:quantified} simultaneously to $d$ and $d-1$ produces a single common triple $(\eta, M, \varepsilon)$ with $M\ge 2$ working for both the ON state ($d$) and the OFF state ($d-1$).
-
-We prove \eqref{eq:quantified} in three decoupled one-parameter $C^1$ persistence stages, each invoking a general Newton--Banach contraction lemma in log-coordinates $u_j=\log x_j$ (\texttt{exists\_roots\_near\_of\_c1\_limit} in \texttt{RootPersistence.lean}):
-
+$\widetilde{F}_{d,\eta,M,\varepsilon}$ admits $d R_{\mathrm{on}} + R_{\mathrm{off}}$ pairwise distinct nondegenerate positive roots. Applying \eqref{eq:quantified} simultaneously to $d$ and $d-1$ produces a single common triple $(\eta, M, \varepsilon)$ with $M\ge 2$ working for both the ON state ($d$) and the OFF state ($d-1$). Each stage invokes our general Newton--Banach contraction lemma in log-coordinates $u_j=\log x_j$ (\texttt{exists\_roots\_near\_of\_c1\_limit} in \texttt{RootPersistence.lean}):
 \begin{description}
-\item[Stage 1 (Scaling $r\to 1$)] Consider the $n$-variable system $F_{\mathrm{off}}(x) + r v m_*(x)=0$. At $r=1$ it has $R_{\mathrm{on}}$ simple positive roots. By $C^1$ persistence, there exists $r_{\mathrm{tol}}>0$ such that for all $|r-1|<r_{\mathrm{tol}}$, the scaled system retains $R_{\mathrm{on}}$ distinct simple positive roots. Set $\eta_0 := \min(\frac{1}{2}, \frac{r_{\mathrm{tol}}}{d+1})$, so $r_q = 1+q\eta \in (1, 1+r_{\mathrm{tol}})$ for all $1\le q\le d-1$.
-
-\item[Stage 2 ($M\to\infty$ at $\varepsilon=0$)] Fix $\eta\in(0,\eta_0)$ and set $\varepsilon=0$. For $d=0$ there are $0$ ON roots. For $d\ge 1$, we localize $d$ disjoint bands in $z$:
-\begin{itemize}
-\item \emph{Chart $\mathrm{ON}_0$ ($z=e^{s/(M-1)}$):} Dividing $P_d(x,z)$ by $D_0 z$ where $D_0 = (-1)^{d-1}\prod_{i=1}^{d-1} r_i^M$ yields
-\[
-\frac{P_d(x,z)}{D_0 z} \;=\; e^s - m_*(x) + \sum_{j=2}^{d} (-1)^{j-1} e^s \prod_{i=1}^{j-1} \left(\frac{z}{r_i}\right)^M.
-\]
-Since $z\to 1 < 1+\eta\le r_i$, every tail term and its $s$-derivative decay as $O(\rho^M)$ with $\rho = \frac{1+\eta/2}{1+\eta}<1$. The limit system $(F(x), e^s - m_*(x))=0$ has lower block-triangular invertible Jacobian at each of the $R_{\mathrm{on}}$ roots $(u_0, \log m_*(e^{u_0}))$, yielding $R_{\mathrm{on}}$ simple roots with $z\in(\frac{3}{4}, 1+\frac{\eta}{4})$ for large $M$.
-
-\item \emph{Chart $\mathrm{ON}_q$ ($1\le q\le d-1$, $z = r_q e^{s/M}$):} Dividing $P_d(x,z)$ by $D_q = (-1)^{d-q-1}(\prod_{i=q}^{d-1} r_i^M) r_q^{qM}$ isolates the dominant pair $j=q, q+1$:
-\begin{align*}
-\frac{P_d(x,z)}{D_q} &\;=\; e^{(q+1)s} - e^{qs}
-+ (-1)^{q+1} m_*(x) z\, r_q^{-M} \prod_{i=1}^{q-1}\left(\frac{r_i}{r_q}\right)^M \\
-&\quad + \sum_{j=1}^{q-1} (-1)^{q+1-j} e^{js} \prod_{i=j}^{q-1}\left(\frac{r_i}{r_q}\right)^M
-+ \sum_{j=q+2}^{d} (-1)^{j-q-1} e^{js} \prod_{i=q+1}^{j-1}\left(\frac{r_q}{r_i}\right)^M.
-\end{align*}
-Every ratio $1/r_q$, $r_i/r_q$ ($i<q$), and $r_q/r_i$ ($i>q$) lies strictly in $(0,1)$, so all error terms converge uniformly in $C^1$ to $0$. The limit system $(F_{\mathrm{off}}(x)+r_q v m_*(x),\, e^{(q+1)s}-e^{qs})=0$ has block-diagonal invertible Jacobian at $(u_q, 0)$ (since $\frac{d}{ds}(e^{(q+1)s}-e^{qs})\big|_{s=0}=1$), yielding $R_{\mathrm{on}}$ simple roots with $z\in(r_q-\frac{\eta}{4}, r_q+\frac{\eta}{4})$ for large $M$.
-\end{itemize}
-Because the intervals $(\frac{3}{4}, 1+\frac{\eta}{4})$ and $(r_q-\frac{\eta}{4}, r_q+\frac{\eta}{4})$ are pairwise disjoint, all $d R_{\mathrm{on}}$ roots of $\widetilde{F}_{d,\eta,M,0}$ are pairwise distinct and satisfy $z>\frac{3}{4}$.
-
-\item[Stage 3 ($\varepsilon\to 0^+$ at fixed $\eta, M\ge 2$)]
-\begin{itemize}
-\item \emph{ON persistence:} Because $c_0^{(d)} = -\varepsilon c_*^{(d)}$ is a \emph{constant} term (exponent $0$), the logarithmic Jacobian of $\widetilde{F}_{d,\eta,M,\varepsilon}$ is identically independent of $\varepsilon$. Thus the $d R_{\mathrm{on}}$ roots at $\varepsilon=0$ persist for all $\varepsilon\in(0,\varepsilon_{\mathrm{on}})$ as $d R_{\mathrm{on}}$ distinct simple roots with $z>\frac{1}{2}$.
-\item \emph{OFF chart ($z=\varepsilon e^w$):} Dividing $P_d(x,\varepsilon e^w)$ by $c_*^{(d)}\varepsilon$ gives
-\[
-\frac{P_d(x,\varepsilon e^w)}{c_*^{(d)}\varepsilon} \;=\; m_*(x) e^w - 1 + \sum_{j=1}^{d} \frac{c_j^{(d)}}{c_*^{(d)}}\, \varepsilon^{jM-1} e^{jMw}.
-\]
-Since $jM-1\ge 1$ for $j\ge 1, M\ge 2$, the sum vanishes in $C^1$ as $\varepsilon\to 0^+$, and the first $n$ equations converge in $C^1$ to $F_{\mathrm{off}}(x)=0$. The lower block-triangular limit yields $R_{\mathrm{off}}$ distinct simple roots with $z<\frac{1}{2}$ for all $\varepsilon\in(0,\varepsilon_{\mathrm{off}})$.
-\end{itemize}
-Taking $\varepsilon_0 := \min(\varepsilon_{\mathrm{on}}, \varepsilon_{\mathrm{off}})$, the $d R_{\mathrm{on}}$ ON roots ($z>\frac{1}{2}$) and $R_{\mathrm{off}}$ OFF roots ($z<\frac{1}{2}$) are disjoint, completing the proof of Theorem~\ref{thm:lift}.
+\item[Stage 1 (Scaling $r\to 1$)] $F_{\mathrm{off}}(x) + r v m_*(x)=0$ retains $R_{\mathrm{on}}$ simple positive roots for $|r-1|<r_{\mathrm{tol}}$. Set $\eta_0 := \min(\frac{1}{2}, \frac{r_{\mathrm{tol}}}{d+1})$, so $r_q = 1+q\eta \in (1, 1+r_{\mathrm{tol}})$ for $1\le q\le d-1$.
+\item[Stage 2 ($M\to\infty$ at $\varepsilon=0$)] For $d\ge 1$, rescaling $z=e^{s/(M-1)}$ (Chart $\mathrm{ON}_0$) and $z = r_q e^{s/M}$ (Chart $\mathrm{ON}_q$, $1\le q\le d-1$) yields $C^1$-exponential decay $O(\rho^M)$ of all non-dominant terms to block-triangular/block-diagonal invertible limits, localizing $d R_{\mathrm{on}}$ pairwise disjoint simple roots with $z>\frac{3}{4}$.
+\item[Stage 3 ($\varepsilon\to 0^+$ at fixed $\eta, M\ge 2$)] Because $-\varepsilon c_*^{(d)}$ is a constant term, the logarithmic Jacobian is independent of $\varepsilon$; the $d R_{\mathrm{on}}$ roots persist in $z>\frac{1}{2}$, while the OFF chart $z=\varepsilon e^w$ converges in $C^1$ (via $jM-1\ge 1$) to $(F_{\mathrm{off}}(x),\, m_*(x)e^w - 1)=0$, yielding $R_{\mathrm{off}}$ disjoint simple roots in $z<\frac{1}{2}$.
 \end{description}
 
-\section{Switchable Bivariate Base and Comparison Tables}
+\section{Block Operators, Super-BRS Families, and Eigenvalue Proof}
 
-In \texttt{BivariateBase.lean}, we strengthen the inductive bivariate construction $B(2,k)\ge 3k$ by tracking the newly inserted rational-exponent term $t_* = (c_1, a_1, b_1)$:
-\begin{itemize}
-\item For $k=1$, the base system $x^D + y^D = 1$, $-\frac{4}{5} + \frac{9}{10} u + u^{1/32}(1-u)^2 = 0$ ($u=x^D$) has $3$ simple positive roots; deleting the $b=2$ monomial $u^{1/32}(1-u)^2$ leaves $-\frac{4}{5}+\frac{9}{10}u=0$ with unique simple root $u=\frac{8}{9}\in(0,1)$, giving \texttt{SwitchableSystem 2 1 3 1}.
-\item For $k=m+1\ge 2$, the inductive insertion prepends a term with $b_1 = M \ge 2$ ($b_1\notin\{0,1\}$, hence disjoint from $\{1, x^D, y^D\}$) to the shifted $k=m$ polynomial carrying $3m$ simple roots, giving \texttt{SwitchableSystem 2 k (3k) (3(k-1))}.
-\end{itemize}
-
-Applying Theorem~\ref{thm:lift} reduces every bound in Theorem~\ref{thm:bounds} to elementary integer arithmetic:
-\begin{itemize}
-\item \textbf{Circuits ($k=1$):} Iterating $d=1$ on $x^2-3x+2=0$ (\texttt{SwitchableSystem 1 1 2 1}) gives $(n, 1, n+1, 1)$ for all $n\ge 1$.
-\item \textbf{3D quadratic band ($B(3,k)$):} For $k\ge 2$, set $a=\lfloor k/2\rfloor\ge 1$, $b=\lceil k/2\rceil\ge 1$. Applying $d=b$ switching to $(2, a+1, 3(a+1), 3a)$ gives codimension $(a+1)+b-1=k$ and $R_{\mathrm{on}} = 3(a+1)(b+1) - 3$.
-\item \textbf{Fibonacci diagonal ($B(n,n)$):} Iterating $d=2$ on $(2,2,6,3) = (2,2,3 F_3, 3 F_2)$ applies the matrix $\bigl(\begin{smallmatrix}2 & 1\\ 1 & 1\end{smallmatrix}\bigr)$, advancing the Fibonacci index by $+2$ at every dimension step: $(n, n, 3 F_{2n-1}, 3 F_{2n-2})$.
-\item \textbf{Higher off-diagonal and linear codim-$2/3$ families:} Iterating $d=1$ on $(2,2,6,3)$ yields $(n,2,3n,3)$ ($\forall n\ge 2$); iterating $d=1$ on $(3,3,15,9)$ yields $(n,3,9n-12,9)$ ($\forall n\ge 3$); $d=1$ on $(4,4,39,24)$ gives $(5,4,63,24)$; and two $d=2$ lifts on $(3,4,24,15)$ yield $(4,5,63,39) \mapsto (5,6,165,102)$.
-\end{itemize}
+\begin{proof}[Proof of Theorems~\ref{thm:superbrs} and~\ref{thm:eigenvalues}]
+Iterating $d=1$ switching $s$ times preserves $(k, R_{\mathrm{off}})$ and maps $(n, R_{\mathrm{on}})\mapsto (n+s, R_{\mathrm{on}}+s R_{\mathrm{off}})$ (\texttt{SwitchableSystem.lift1\_iter}). Composing one $d=2$ lift with $s$ lifts of $d=1$ yields the \textbf{right block operator} $M_s$ (\texttt{liftBlockRight}):
+\[
+(n,\, k,\, R_{\mathrm{on}},\, R_{\mathrm{off}}) \;\longmapsto\; \bigl(n+s+1,\; k+1,\; (s+2)R_{\mathrm{on}}+(s+1)R_{\mathrm{off}},\; R_{\mathrm{on}}+R_{\mathrm{off}}\bigr),
+\]
+while a single $d=s+2$ lift yields the \textbf{left block operator} $N_{s+2}$ (\texttt{liftBlockLeft}):
+\[
+(n,\, k,\, R_{\mathrm{on}},\, R_{\mathrm{off}}) \;\longmapsto\; \bigl(n+1,\; k+s+1,\; (s+2)R_{\mathrm{on}}+R_{\mathrm{off}},\; (s+1)R_{\mathrm{on}}+R_{\mathrm{off}}\bigr).
+\]
+\begin{enumerate}
+\item \emph{Codimension $2$:} Applying $M_s$ to the circuit $(m, 1, m+1, 1)$ ($m\ge 1$) yields $(m+s+1, 2, (s+2)(m+2)-1, m+2)$. Setting $m=\lfloor(n-1)/2\rfloor\ge 1$ and $s=\lfloor n/2\rfloor$ gives $B(n,2)\ge \lfloor(n+3)^2/4\rfloor - 1$ for every $n\ge 3$.
+\item \emph{Codimension $3$:} Applying $M_{s_3}$ to $(m+s_2+1, 2, (s_2+2)(m+2)-1, m+2)$ with $a_1=m+2\ge 3$, $a_2=s_2+2\ge 2$, $a_3=s_3+2\ge 2$ ($a_1+a_2+a_3 = n+4$) gives $R_{\mathrm{on}} = a_1 a_2 a_3 + (a_1-1)a_3 - a_1$.
+\item \emph{Eigenvalue bounds:} Both $M_s = \bigl(\begin{smallmatrix}s+2 & s+1\\ 1 & 1\end{smallmatrix}\bigr)$ and $N_{s+2} = \bigl(\begin{smallmatrix}s+2 & 1\\ s+1 & 1\end{smallmatrix}\bigr)$ have determinant $1$ and trace $s+3$, hence common dominant eigenvalue $\lambda_s = \frac{(s+3)+\sqrt{(s+3)^2-4}}{2} > s+2$ satisfying $\lambda_s^2 = (s+3)\lambda_s - 1$. Setting $c_R := \lambda_s - (s+2)\in(0,1)$ and $c_L := \frac{\lambda_s-(s+2)}{s+1}\in(0,1)$, the linear forms $L_R(a,b) = a + c_R b$ and $L_L(a,b) = a + c_L b$ are exact positive left eigenvectors: $L_R(M_s v) = \lambda_s L_R(v)$ and $L_L(N_{s+2} v) = \lambda_s L_L(v)$. Iterating from \texttt{switchable\_1\_1} $= (1,1,2,1)$ preserves $0\le b_r \le a_r$, whence $2 a_r \ge a_r + c b_r = (2+c)\lambda_s^r > 2\lambda_s^r$, proving $a_r \ge \lambda_s^r$ for every $r\ge 0$. \qedhere
+\end{enumerate}
+\end{proof}
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Pure Lean~4 \texttt{MonomialSwitching} bounds compared against the four-source DP optimum $C_{\mathrm{DP}}(n,k)$ over $\mathcal{A}_4=\{\text{El~Hilany } (2,2)\!\mapsto\!7,\ \text{BRS},\ \text{Descartes},\ \text{BSS (2018) Thm~B}\}$ and direct BSS~(2018) Theorem~B values.}
-\label{tab:comparison}
-\begin{tabular}{@{}lcrrrl@{}}
+\caption{All-$n$ super-BRS codimension-$2$ and codimension-$3$ bounds (Theorem~\ref{thm:superbrs}) and finite headline bounds compared against the four-source DP optimum $C_{\mathrm{DP}}(n,k)$ (incl.\ BSS~2018 Theorem~B).}
+\label{tab:superbrs}
+\begin{tabular}{@{}rrrrrrr@{}}
 \toprule
-$(n,k)$ & Mon. & \textbf{Lean~4} & $C_{\mathrm{DP}}(n,k)$ & BSS Thm~B & Exact comparison vs.\ $C_{\mathrm{DP}}$ \\
+$n$ & \textbf{$B(n,2)$ (Lean~4)} & $C_{\mathrm{DP}}(n,2)$ & Gain & \textbf{$B(n,3)$ (Lean~4)} & $C_{\mathrm{DP}}(n,3)$ & Gain \\
 \midrule
-$(3,2)$ & $6$  & $\mathbf{9}$   & $7$   & $6$  & Surpasses $C_{\mathrm{DP}}$ ($+2$) \\
-$(3,3)$ & $7$  & $\mathbf{15}$  & $14$  & $8$  & Surpasses $C_{\mathrm{DP}}$ ($+1$) \\
-$(3,4)$ & $8$  & $\mathbf{24}$  & $21$  & $16$ & Surpasses $C_{\mathrm{DP}}$ ($+3$) \\
-$(3,5)$ & $9$  & $\mathbf{33}$  & $28$  & $18$ & Surpasses $C_{\mathrm{DP}}$ ($+5$) \\
-$(3,6)$ & $10$ & $\mathbf{45}$  & $35$  & $30$ & Surpasses $C_{\mathrm{DP}}$ ($+10$) \\
-$(3,7)$ & $11$ & $\mathbf{57}$  & $42$  & $32$ & Surpasses $C_{\mathrm{DP}}$ ($+15$) \\
-$(3,14)$ & $18$ & $\mathbf{189}$ & $180$ & $126$ & Last win of $B(3,k)$ ($+9$) \\
-$(3,15)$ & $19$ & $213$          & $\mathbf{216}$ & $128$ & Beaten by Descartes $6^3$ ($-3$) \\
-\midrule
-$(4,2)$ & $7$  & $\mathbf{12}$  & $9$   & $6$  & Surpasses $C_{\mathrm{DP}}$ ($+3$) \\
-$(5,2)$ & $8$  & $\mathbf{15}$  & $12$  & $8$  & Surpasses $C_{\mathrm{DP}}$ ($+3$) \\
-$(7,2)$ & $10$ & $\mathbf{21}$  & $20$  & $12$ & Last win of $B(n,2)$ ($+1$) \\
-$(8,2)$ & $11$ & $24$           & $\mathbf{25}$ & $12$ & Beaten by BRS $5\cdot 5$ ($-1$) \\
-\midrule
-$(4,3)$ & $8$  & $\mathbf{24}$  & $21$  & $12$ & Surpasses $C_{\mathrm{DP}}$ ($+3$) \\
-$(5,3)$ & $9$  & $\mathbf{33}$  & $28$  & $12$ & Surpasses $C_{\mathrm{DP}}$ ($+5$) \\
-$(9,3)$ & $13$ & $\mathbf{69}$  & $64$  & $30$ & Last win of $B(n,3)$ ($+5$) \\
-$(10,3)$ & $14$ & $78$          & $\mathbf{80}$ & $30$ & Beaten by BRS $4\cdot 4\cdot 5$ ($-2$) \\
-\midrule
-$(5,4)$ & $10$ & $\mathbf{63}$  & $49$  & $30$ & Surpasses $C_{\mathrm{DP}}$ ($+14$) \\
-$(5,5)$ & $11$ & $\mathbf{102}$ & $98$  & $38$ & Surpasses $C_{\mathrm{DP}}$ ($+4$) \\
-$(5,6)$ & $12$ & $\mathbf{165}$ & $147$ & $76$ & Surpasses $C_{\mathrm{DP}}$ ($+18$) \\
-$(7,7)$ & $15$ & $\mathbf{699}$ & $686$ & $192$ & Surpasses $C_{\mathrm{DP}}$ ($+13$) \\
-\midrule
-$(2,2)$ & $5$  & $6$            & $\mathbf{7}$     & $4$    & El~Hilany leads \\
-$(4,4)$ & $9$  & $39$           & $\mathbf{49}$    & $18$   & El~Hilany product leads \\
-$(6,6)$ & $13$ & $267$          & $\mathbf{343}$   & $88$   & El~Hilany product leads \\
-$(9,9)$ & $19$ & $4791$         & $\mathbf{4802}$  & $1002$ & El~Hilany product leads (pure); \\
-        &      &                &                  &        & $15\cdot 7^3=5145$ (Cor.~\ref{cor:odd}) \\
+$3$  & $\mathbf{9}$  & $7$  & $+2$ & $\mathbf{15}$  & $14$  & $+1$ \\
+$4$  & $\mathbf{12}$ & $9$  & $+3$ & $\mathbf{24}$  & $21$  & $+3$ \\
+$5$  & $\mathbf{15}$ & $12$ & $+3$ & $\mathbf{33}$  & $28$  & $+5$ \\
+$6$  & $\mathbf{19}$ & $16$ & $+3$ & $\mathbf{45}$  & $35$  & $+10$ \\
+$8$  & $\mathbf{29}$ & $25$ & $+4$ & $\mathbf{72}$  & $49$  & $+23$ \\
+$10$ & $\mathbf{41}$ & $36$ & $+5$ & $\mathbf{115}$ & $80$  & $+35$ \\
+$12$ & $\mathbf{55}$ & $49$ & $+6$ & $\mathbf{169}$ & $125$ & $+44$ \\
+$16$ & $\mathbf{89}$ & $81$ & $+8$ & $\mathbf{329}$ & $252$ & $+77$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[ht]
 \centering
-\footnotesize
-\caption{Eleven off-diagonal exponential families $B(nr,kr)\ge b^r$ (all formally proved in Lean~4 for $\forall r\ge 1$) compared against both the dual-certified $3$-brick LP optimum $M^*(n,k)$ and the full BSS~(2018) Theorem~D + $\mathcal{A}_3$ log-concave envelope $H_{\mathrm{BSS+cls}}(n,k)$. Margins are per-$r$ ratios $b / H_{\mathrm{BSS+cls}} - 1$.}
-\label{tab:lp-rays}
-\begin{tabular}{@{}lrrrrrr@{}}
+\small
+\caption{Universal iterated switching eigenvalue family $\lambda_{d-1} = \frac{(d+2)+\sqrt{(d+2)^2-4}}{2}$ (Theorem~\ref{thm:eigenvalues}, pure Lean~4) versus BRS/Descartes ($d+1$) and the full 2018 SOTA log-concave envelope $\xi^{\mathrm{SOTA}}_{2018}(\alpha)$ (BSS~2018 Theorem~D + El~Hilany~$7$ + BRS + Descartes).}
+\label{tab:eigenvalues}
+\begin{tabular}{@{}rrrrrr@{}}
 \toprule
-Ray $(nr,kr)$ & $\alpha$ & \textbf{Lean~4 $b$} & $\xi_{\mathrm{ours}}$ & $M^*(n,k)$ & $H_{\mathrm{BSS+cls}}(n,k)$ & Margin vs.\ BSS+cls \\
+$d=s+1$ & $\alpha = \frac{d}{d+1}$ (and $1-\alpha$) & $\lambda_{d-1}$ & BRS ($d+1$) & \textbf{$\xi_{\mathrm{ours}} = \lambda_{d-1}^{1/(d+1)}$} & $\xi^{\mathrm{SOTA}}_{2018}(\alpha)$ \\
 \midrule
-$(3r, 2r)$ & $0.6000$ & $\mathbf{9}$   & $1.55185$ & $8.6544$   & $8.8150$   & $+2.10\%$ \\
-$(4r, 2r)$ & $0.6667$ & $\mathbf{12}$  & $1.51309$ & $10.6999$  & $11.1005$  & $+8.10\%$ \\
-$(5r, 2r)$ & $0.7143$ & $\mathbf{15}$  & $1.47236$ & $13.2288$  & $13.7702$  & $+8.93\%$ \\
-$(4r, 3r)$ & $0.5714$ & $\mathbf{24}$  & $1.57461$ & $22.8975$  & $23.3222$  & $+2.91\%$ \\
-$(5r, 3r)$ & $0.6250$ & $\mathbf{33}$  & $1.54815$ & $28.3092$  & $29.3692$  & $+12.36\%$ \\
-$(3r, 4r)$ & $0.4286$ & $\mathbf{24}$  & $1.57461$ & $22.8975$  & $23.3222$  & $+2.91\%$ \\
-$(3r, 5r)$ & $0.3750$ & $\mathbf{33}$  & $1.54815$ & $28.3092$  & $29.3692$  & $+12.36\%$ \\
-$(3r, 6r)$ & $0.3333$ & $\mathbf{45}$  & $1.52648$ & $35.0000$  & $36.9840$  & $+21.67\%$ \\
-$(3r, 7r)$ & $0.3000$ & $\mathbf{57}$  & $1.49826$ & $43.2721$  & $46.1890$  & $+23.41\%$ \\
-$(5r, 4r)$ & $0.5556$ & $\mathbf{63}$  & $1.58463$ & $60.5810$  & $61.7047$  & $+2.10\%$ \\
-$(5r, 6r)$ & $0.4545$ & $\mathbf{165}$ & $1.59070$ & $160.2822$ & $163.2554$ & $+1.07\%$ \\
+$2$   & $0.66667$ & $3.73205$   & $3$   & $\mathbf{1.551134}$ & $1.493564$ \\
+$3$   & $0.75000$ & $4.79129$   & $4$   & $\mathbf{1.479494}$ & $1.422850$ \\
+$4$   & $0.80000$ & $5.82843$   & $5$   & $\mathbf{1.422690}$ & $1.379730$ \\
+$5$   & $0.83333$ & $6.85410$   & $6$   & $\mathbf{1.378241}$ & $1.348006$ \\
+$6$   & $0.85714$ & $7.87298$   & $7$   & $\mathbf{1.342827}$ & $1.320469$ \\
+$10$  & $0.90909$ & $11.91608$  & $11$  & $\mathbf{1.252652}$ & $1.243575$ \\
+$20$  & $0.95238$ & $21.95445$  & $21$  & $\mathbf{1.158463}$ & $1.156013$ \\
+$50$  & $0.98039$ & $51.98076$  & $51$  & $\mathbf{1.080548}$ & $1.080144$ \\
+$100$ & $0.99010$ & $101.99020$ & $101$ & $\mathbf{1.046855}$ & $1.041491$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Formalization in Lean~4 and Independent 260-Digit Verification}
 
-{\sloppy The entire proof is formalized in Lean~4.36.0 across five modules under \texttt{lean/\allowbreak MonomialSwitching/} (archived at \href{https://doi.org/10.5281/zenodo.24655311}{DOI:10.5281/zenodo.24655311} and \url{https://github.com/ivan-fr/fewnomial-monomial-switching}):\par}
-\begin{enumerate}\sloppy
-\item \texttt{PrimalSystem.lean}: genuine multivariate polynomial systems (\texttt{SparseSystem}), Laurent clearing (\texttt{HasLaurentSystem.\allowbreak toSparseSystem}), monomial-sharing products (\texttt{mul}, \texttt{pow}), \texttt{SwitchableSystem}, and the 1D base \texttt{switchable\_1\_1}.
-\item \texttt{RootPersistence.lean}: quantitative Newton--Banach contraction in $\R^m$ (\texttt{exists\_root\_of\_banach}), filter-based $C^1$ persistence for finite families of simple roots, and exact log-Laurent Fr\'echet derivatives.
-\item \texttt{SwitchLift.lean}: exact telescoping (\texttt{isNondegenPosLaurentRoot\_\allowbreak erase\_liftedSys}), Stages 1--3, and the Grand Master Theorem \texttt{SwitchableSystem.lift}.
-\item \texttt{BivariateBase.lean}: constructive switchable bivariate base \texttt{bivariate\_codim\_\allowbreak switchable} for all $k\ge 1$.
-\item \texttt{Records.lean} and \texttt{Audit.lean}: all 37 audited declarations and \texttt{\#print axioms} verification confirming strictly \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}, zero \texttt{admit}, and zero \texttt{native\_decide}.
-\end{enumerate}
+{\sloppy The entire proof is formalized in Lean~4.36.0 across five modules under \texttt{lean/\allowbreak MonomialSwitching/} (archived at \href{https://doi.org/10.5281/zenodo.24655311}{DOI:10.5281/zenodo.24655311} and \url{https://github.com/ivan-fr/fewnomial-monomial-switching}): \texttt{PrimalSystem.lean}, \texttt{RootPersistence.lean}, \texttt{SwitchLift.lean}, \texttt{BivariateBase.lean}, \texttt{Records.lean}, and \texttt{Audit.lean} (auditing all \textbf{50 exported declarations} strictly on \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}, zero \texttt{admit}, and zero \texttt{native\_decide}).\par}
 
-As an independent numerical verification, \texttt{scripts/\allowbreak verify\_\allowbreak switching\_\allowbreak records.py} constructs explicit integer-exponent systems, certifies every positive root at 260-digit \texttt{mpmath} precision via scale-invariant log-Newton polishing (Table~\ref{tab:mpmath}), verifies the four-source DP (including BSS~2018 Theorem~B) and all crossover windows, and certifies all 11 off-diagonal exponential rays against both $M^*(n,k)$ and $H_{\mathrm{BSS+cls}}(n,k)$ (Proposition~\ref{prop:crossovers}).
+As an independent numerical verification, \texttt{scripts/\allowbreak verify\_\allowbreak switching\_\allowbreak records.py} certifies explicit integer-exponent systems from 1D to 6D at 260-digit \texttt{mpmath} precision via scale-invariant log-Newton polishing (Table~\ref{tab:mpmath})---including the circuit-seeded $6$-dimensional super-BRS realization $B(6,2)\ge 19$ (9 monomials, 19 distinct roots, relative residual $\le 1.34\times 10^{-194}$, min log-separation $0.0292$)---and verifies Proposition~\ref{prop:crossovers}.
 
 \begin{table}[ht]
 \centering
-\caption{Independent 260-digit \texttt{mpmath} certification of explicit sparse systems.}
+\small
+\caption{Independent 260-digit \texttt{mpmath} certification of explicit sparse systems (1D--6D).}
 \label{tab:mpmath}
-\begin{tabular}{@{}lrrrrr@{}}
+\begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-System & Dim & Monomials & Roots & Max rel.\ residual & Min $|\det J_{\mathrm{norm}}|$ \\
+System & Dim & Mon. & Roots & Max rel.\ res. & Min $|\det J_{\mathrm{norm}}|$ & Min log-sep \\
 \midrule
-Base $B(2,2)$ ON  & 2 & 5/5 &  6 & $1.16\times 10^{-197}$ & $6.25\times 10^{-10}$ \\
-Base $B(2,2)$ OFF & 2 & 4/4 &  3 & $2.08\times 10^{-257}$ & $1.53\times 10^{-2}$ \\
-$B(3,2)\ge 9$ ON  & 3 & 6/6 &  9 & $1.74\times 10^{-190}$ & $7.81\times 10^{-14}$ \\
-$B(3,3)\ge 15$ ON & 3 & 7/7 & 15 & $1.74\times 10^{-190}$ & $7.81\times 10^{-14}$ \\
-$B(3,3)$ OFF ($=B(3,2)$) & 3 & 6/6 & 9 & $1.74\times 10^{-190}$ & $7.81\times 10^{-14}$ \\
-Multi-branch $d=3$ & 3 & 8/8 & 21 & $1.74\times 10^{-190}$ & $7.81\times 10^{-14}$ \\
-$B(4,2)\ge 12$ ON & 4 & 7/7 & 12 & $5.76\times 10^{-204}$ & $4.77\times 10^{-17}$ \\
-$B(4,3)\ge 24$ ON & 4 & 8/8 & 24 & $1.01\times 10^{-185}$ & $1.95\times 10^{-19}$ \\
+Base $B(2,2)$ ON  & 2 & 5/5 &  6 & $1.16\times 10^{-197}$ & $6.25\times 10^{-10}$ & $5.77\times 10^{-5}$ \\
+$B(3,2)\ge 9$ ON  & 3 & 6/6 &  9 & $1.74\times 10^{-190}$ & $7.81\times 10^{-14}$ & $1.93\times 10^{-4}$ \\
+$B(3,3)\ge 15$ ON & 3 & 7/7 & 15 & $1.74\times 10^{-190}$ & $7.81\times 10^{-14}$ & $5.77\times 10^{-5}$ \\
+Multi-branch $d=3$ & 3 & 8/8 & 21 & $1.74\times 10^{-190}$ & $7.81\times 10^{-14}$ & $5.77\times 10^{-5}$ \\
+$B(4,2)\ge 12$ ON & 4 & 7/7 & 12 & $5.76\times 10^{-204}$ & $4.77\times 10^{-17}$ & $1.93\times 10^{-4}$ \\
+$B(4,3)\ge 24$ ON & 4 & 8/8 & 24 & $1.01\times 10^{-185}$ & $1.95\times 10^{-19}$ & $5.77\times 10^{-5}$ \\
+\midrule
+Circuit $B(2,1)\ge 3$ & 2 & 4/4 &  3 & $2.91\times 10^{-191}$ & $4.91\times 10^{-1}$ & $5.61\times 10^{-1}$ \\
+Block $B(3,2)\ge 7$   & 3 & 6/6 &  7 & $1.14\times 10^{-193}$ & $2.50\times 10^{-2}$ & $2.92\times 10^{-2}$ \\
+Block $B(4,2)\ge 11$  & 4 & 7/7 & 11 & $5.31\times 10^{-200}$ & $3.62\times 10^{-6}$ & $2.92\times 10^{-2}$ \\
+Block $B(5,2)\ge 15$  & 5 & 8/8 & 15 & $5.05\times 10^{-194}$ & $3.04\times 10^{-12}$ & $2.92\times 10^{-2}$ \\
+\textbf{Super-BRS $B(6,2)\ge 19$} & \textbf{6} & \textbf{9/9} & \textbf{19} & $1.34\times 10^{-194}$ & $2.13\times 10^{-24}$ & $2.92\times 10^{-2}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{remark}[Perturbative Conditioning of Explicit Realizations]
-As is characteristic of multiscale perturbative fewnomial constructions, the explicit integer-exponent realizations certified in Table~\ref{tab:mpmath} involve large exponents (up to $1.6\times 10^9$ in the base $B(2,2)$ realization), very small switching parameters ($\varepsilon$ down to $\sim 10^{-44302}$), minimum log-coordinate root separation $5.77\times 10^{-5}$, and row-normalized Jacobian determinants down to $1.95\times 10^{-19}$. All roots remain strictly isolated, nondegenerate, and certified to $>185$ digits of relative accuracy.
+\begin{remark}[Perturbative Conditioning]
+As is typical of multiscale perturbative fewnomial constructions, the explicit realizations in Table~\ref{tab:mpmath} exhibit large exponents (up to $1.6\times 10^9$ in the bivariate base) and small normalized Jacobian determinants (down to $2.13\times 10^{-24}$ after 5 lifts in 6D), while all roots remain strictly isolated, nondegenerate, and certified to $>185$ digits of relative accuracy.
 \end{remark}
 
 \begin{thebibliography}{9}
