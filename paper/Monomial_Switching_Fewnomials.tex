@@ -166,7 +166,7 @@ All comparisons below are verified programmatically in \texttt{scripts/\allowbre
 \[
 \alpha = \frac{d}{d+k} \;\in\; \left(0,\,\frac{1}{2}\right)\cup\left(\frac{1}{2},\,1\right)
 \]
-when combined with El~Hilany's $B(2,2)\ge 7$ at $\alpha=\frac{1}{2}$, and across $(0,\,0.4796)\cup(0.5204,\,1)$ ($95.9\%$ of $(0,1)$) purely in Lean~4 without invoking $B(2,2)\ge 7$.
+when combined with El~Hilany's $B(2,2)\ge 7$ at $\alpha=\frac{1}{2}$, and across $(0,\,0.4796)\cup(0.5204,\,1)$ ($95.9\%$ of $(0,1)$) purely in Lean~4 without invoking $B(2,2)\ge 7$. (The relative gain on $\xi(\alpha)$ is most substantial for $\alpha\in[0.2,0.8]$ and vanishes asymptotically as $\alpha\to 0$ or $\alpha\to 1$, e.g.\ $+0.04\%$ at $d=50$ and $+0.01\%$ at $d=100$.)
 \item \textbf{Diagonal boundary ($\alpha=\frac{1}{2}$):} Without invoking $B(2,2)\ge 7$, products of El~Hilany's $7$ retain the lead on even diagonals ($7, 49, 343$), on standalone odd diagonals $n\ge 9$ ($4802$ vs.\ $4791$), on diagonal powers $15^r, 102^r, 699^r$ for $r\ge 2$, and at $\alpha=\frac{1}{2}$ ($\sqrt{7}\approx 2.6458 > \varphi^2\approx 2.6180$).
 \end{enumerate}
 \end{proposition}
@@ -272,7 +272,7 @@ $6$   & $0.85714$ & $7.87298$   & $7$   & $\mathbf{1.342827}$ & $1.320469$ \\
 $10$  & $0.90909$ & $11.91608$  & $11$  & $\mathbf{1.252652}$ & $1.243575$ \\
 $20$  & $0.95238$ & $21.95445$  & $21$  & $\mathbf{1.158463}$ & $1.156013$ \\
 $50$  & $0.98039$ & $51.98076$  & $51$  & $\mathbf{1.080548}$ & $1.080144$ \\
-$100$ & $0.99010$ & $101.99020$ & $101$ & $\mathbf{1.046855}$ & $1.041491$ \\
+$100$ & $0.99010$ & $101.99020$ & $101$ & $\mathbf{1.046855}$ & $1.046754$ \\
 \bottomrule
 \end{tabular}
 \end{table}

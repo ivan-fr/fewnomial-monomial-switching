@@ -628,7 +628,7 @@ def verify_tables():
     # 5. Build exact log-concave upper hull of published 2018 SOTA:
     #    {BSS 2018 Theorem D (sampled densely on (0,1)), El Hilany B(2,2)>=7, BRS/Descartes}
     base_pts = [(0.5, math.log(7.0) / 4.0)]
-    for d in range(1, 60):
+    for d in range(1, 250):
         base_pts.append((d / (d + 1.0), math.log(d + 1.0) / (d + 1.0)))
         base_pts.append((1.0 / (d + 1.0), math.log(d + 1.0) / (d + 1.0)))
     bss_sota_pts = list(base_pts) + [(i / 4000.0, math.log(xi_bss_thmD(i / 4000.0))) for i in range(1, 4000)]

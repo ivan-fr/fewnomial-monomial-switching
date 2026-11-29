@@ -14,13 +14,13 @@ Composing this single theorem into two unimodular $2 \times 2$ block operators �
 
 > **Verification boundary:** Lean 4 certifies every mathematical lower-bound predicate `AttainsFewnomialBound n k R` and the eigenvalue inequality `λ_s > s + 2` (`[L]`). All benchmark comparisons below (`[C]` / `[P]`) are checked externally in [`scripts/verify_switching_records.py`](scripts/verify_switching_records.py) against the four published families $\mathcal{A}_4 = \{\text{El Hilany } B(2,2)\ge 7,\ \text{Bihan/BRS } B(d,1)\ge d+1,\ \text{Descartes } B(1,d)\ge d+1,\ \text{Bihan–Santos–Spaenlehauer (SIAGA 2018, Thm. B)}\}$ and the full **BSS (2018) Theorem D + $\mathcal{A}_3$ log-concave envelope**.
 
-## 1. All-$n$ Super-BRS Codimension-2 & Codimension-3 Bounds (No Crossover!)
+## 1. All-$n$ Super-BRS Codimension-2 & Codimension-3 Bounds
 
 - **Quadratic Codimension-2 (`bound_Bn2_quadratic`, $\forall n \ge 3$):**
   $$B(n, 2) \;\ge\; \left\lfloor \frac{(n + 3)^2}{4} \right\rfloor - 1,$$
-  strictly surpassing Bihan–Rojas–Sottile's $\lfloor (n+2)^2/4 \rfloor$ by $+\lfloor (n+1)/2 \rfloor$ for **every** $n \ge 3$ (with **no crossover**). Certified explicitly in 6D (`B(6,2) >= 19`, 9 monomials, 19 roots, rel. residual $\le 1.34\times 10^{-194}$, min log-separation `0.0292`).
+  strictly surpassing Bihan–Rojas–Sottile's $\lfloor (n+2)^2/4 \rfloor$ by $+\lfloor (n+1)/2 \rfloor$ for **every** $n \ge 3$. Certified explicitly in 6D (`B(6,2) >= 19`, 9 monomials, 19 roots, rel. residual $\le 1.34\times 10^{-194}$, min log-separation `0.0292`).
 - **Cubic Codimension-3 (`bound_Bn3_cubic`, $\forall n \ge 4$):**
-  with $a_1 + a_2 + a_3 = n + 4$ balanced, $B(n, 3) \ge a_1 a_2 a_3 + (a_1 - 1) a_3 - a_1 \sim \frac{n^3}{27} + \frac{5n^2}{9}$, strictly surpassing BRS's $\frac{n^3}{27} + \frac{n^2}{3}$ by $+\frac{2}{9} n^2$ for **every** $n \ge 4$ (with **no crossover**).
+  with $a_1 + a_2 + a_3 = n + 4$ balanced, $B(n, 3) \ge a_1 a_2 a_3 + (a_1 - 1) a_3 - a_1 \sim \frac{n^3}{27} + \frac{5n^2}{9}$, strictly surpassing BRS's $\frac{n^3}{27} + \frac{n^2}{3}$ by $+\frac{2}{9} n^2$ for **every** $n \ge 4$.
 
 | $n$ | **$B(n, 2)$ (Pure Lean 4)** | Four-Source DP $C_{\mathrm{DP}}(n, 2)$ | **$B(n, 3)$ (Pure Lean 4)** | Four-Source DP $C_{\mathrm{DP}}(n, 3)$ |
 |---:|---:|---:|---:|---:|
@@ -48,9 +48,9 @@ $$\xi_{d, 1} \;=\; \xi_{1, d} \;\ge\; \left(\frac{(d + 2) + \sqrt{(d + 2)^2 - 4}
 | $5$ | $0.83333$ | $6.85410$ | $6$ | **$1.378241$** | $1.348006$ |
 | $10$ | $0.90909$ | $11.91608$ | $11$ | **$1.252652$** | $1.243575$ |
 | $50$ | $0.98039$ | $51.98076$ | $51$ | **$1.080548$** | $1.080144$ |
-| $100$ | $0.99010$ | $101.99020$ | $101$ | **$1.046855$** | $1.041491$ |
+| $100$ | $0.99010$ | $101.99020$ | $101$ | **$1.046855$** | $1.046754$ |
 
-- **Combined with El Hilany $B(2,2)\ge 7$ at $\alpha = \frac{1}{2}$:** strictly improves the full BSS (2018) + El Hilany + BRS/Descartes log-concave asymptotic envelope across **every off-diagonal ratio** $\alpha \in (0, \frac{1}{2}) \cup (\frac{1}{2}, 1)$.
+- **Combined with El Hilany $B(2,2)\ge 7$ at $\alpha = \frac{1}{2}$:** strictly improves the full BSS (2018) + El Hilany + BRS/Descartes log-concave asymptotic envelope across **every off-diagonal ratio** $\alpha \in (0, \frac{1}{2}) \cup (\frac{1}{2}, 1)$. (The relative gain on $\xi(\alpha)$ is largest on $[0.2, 0.8]$ and vanishes as $\alpha \to 0, 1$, e.g. $+0.04\%$ at $d = 50$ and $+0.01\%$ at $d = 100$.)
 - **Purely in Lean 4 (without invoking $B(2,2)\ge 7$):** strictly improves the full 2018 SOTA envelope across **$(0, 0.4796) \cup (0.5204, 1)$** (**95.9% of $(0, 1)$**).
 
 ## 3. Additional Finite Odd-Diagonal, 3D, and Conditional Results
