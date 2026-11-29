@@ -1,0 +1,10 @@
+name = "MonomialSwitching"
+version = "0.1.0"
+defaultTargets = ["MonomialSwitching"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+
+[[lean_lib]]
+name = "MonomialSwitching"

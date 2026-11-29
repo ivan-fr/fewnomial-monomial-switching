@@ -1,0 +1,298 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Rpos}{\mathbb{R}_{>0}}
+
+\title[Universal $d$-Fold Monomial Switching for Fewnomial Lower Bounds]{%
+Universal $d$-Fold Monomial Switching:\\
+Pure Lean~4 Fewnomial Lower Bounds Breaking $B(3,3)\ge 15$,\\
+$B(5,5)\ge 102$, $B(7,7)\ge 699$, and the Fibonacci Diagonal}
+
+\author{Ivan Besevic}
+\date{November 29, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We introduce a dimension-raising algebraic-analytic operator---\emph{universal $d$-fold monomial switching}---for constructing sparse real polynomial systems with many nondegenerate positive roots, and formalize it completely in Lean~4.36.0 using strictly the three standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, zero \texttt{native\_decide}, and no tropical geometry.
+
+Given any $n$-variable Laurent system supported on at most $n+k+1$ monomials (including $1$) that has $R_{\mathrm{on}}$ nondegenerate positive roots and $R_{\mathrm{off}}$ nondegenerate positive roots after deleting one distinguished non-constant monomial $m_*(x)$, replacing $m_*(x)$ by $m_*(x)z$ and adjoining a telescoping $(n+1)$-th switching equation $P_d(x,z)=0$ in $d\ge 1$ powers $z^M, z^{2M}, \dots, z^{dM}$ yields a switchable $(n+1)$-variable system of codimension $k+d-1$ satisfying the closed recurrence
+\[
+(n,\,k,\,R_{\mathrm{on}},\,R_{\mathrm{off}}) \;\longmapsto\; \bigl(n+1,\; k+d-1,\; d R_{\mathrm{on}} + R_{\mathrm{off}},\; (d-1) R_{\mathrm{on}} + R_{\mathrm{off}}\bigr).
+\]
+Iterating this operator on the linear bivariate base $B(2,k)\ge 3k$ ($R_{\mathrm{off}}=3k-3$ for $k\ge 2$) yields new unconditional pure-Lean~4 lower bounds strictly surpassing the product bounds of El~Hilany~(2017) in odd and off-diagonal dimensions:
+\begin{itemize}
+\item $B(3,3)\ge 15$ (beating El~Hilany's $14=7\cdot 2$), $B(5,5)\ge 102$ (beating $98=7^2\cdot 2$), $B(5,6)\ge 165$ (beating $147=7^2\cdot 3$), and $B(7,7)\ge 699$ (beating $686=7^3\cdot 2$);
+\item the quadratic $3$-dimensional band $B(3,k)\ge 3(\lfloor k/2\rfloor+1)(\lceil k/2\rceil+1)-3$ for all $k\ge 2$, beating El~Hilany's product $7(k-1)$ for every $k\ge 3$;
+\item the tropical-free Fibonacci diagonal $B(n,n)\ge 3 F_{2n-1}$ for all $n\ge 2$ (asymptotic base $\varphi^2=(3+\sqrt{5})/2\approx 2.618034$);
+\item all-dimension codimension-$2$ and codimension-$3$ families $B(n,2)\ge 3n$ ($n\ge 2$) and $B(n,3)\ge 9n-12$ ($n\ge 3$), improving prior records $B(3,2)\ge 8$, $B(4,2)\ge 11$, $B(5,2)\ge 14$, and $B(4,3)\ge 16$;
+\item exponential product families $B(3r,3r)\ge 15^r$, $B(5r,5r)\ge 102^r$, and $B(7r,7r)\ge 699^r$ ($\forall r\ge 1$), plus the conditional odd-diagonal theorem $B(2m+3,2m+3)\ge 15\cdot 7^m > 14\cdot 7^m$ ($\forall m\ge 0$) when combined with El~Hilany's $B(2,2)\ge 7$.
+\end{itemize}
+We also state transparently where El~Hilany~(2017) retains the lead: even diagonal dimensions ($B(2,2)\ge 7$, $B(4,4)\ge 49$, $B(6,6)\ge 343$), odd diagonal dimensions $n\ge 9$ without invoking $B(2,2)\ge 7$ ($4802$ vs.\ $4791$ at $n=9$), and the asymptotic diagonal base $\sqrt{7}\approx 2.645751 > \varphi^2$. Every headline 3D and 4D system is independently cross-checked at 260-digit arbitrary precision (\texttt{mpmath}, relative residuals $\le 10^{-185}$).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $B(n,k)$ denote the maximum number of isolated, nondegenerate roots in the positive orthant $\Rpos^n$ of a system of $n$ real polynomial equations $f_1(x)=\dots=f_n(x)=0$ supported on at most $n+k+1$ distinct monomials across the entire system (codimension $k$). Khovanskii's fewnomial theory~\cite{Khovanskii1991} and the sharp refinements of Bihan and Sottile~\cite{BihanSottile2007} establish finite upper bounds depending only on $(n,k)$, namely
+\[
+B(n,k) \;\le\; \frac{e^2+3}{4}\, 2^{\binom{k}{2}}\, n^k.
+\]
+Lower bounds, however, have progressed far more slowly:
+\begin{itemize}
+\item For $k=1$ (circuits), Bihan~\cite{Bihan2007} proved the sharp value $B(n,1) = n+1$ for every $n\ge 1$.
+\item For $n=2, k=2$ ($5$ monomials in $2$ variables), Haas~\cite{Haas2002} constructed $5$ positive roots; Bihan, Rojas, and Sottile~\cite{BihanRojasSottile2007} leveraged this via products; and El~Hilany~\cite{ElHilany2017} constructed $B(2,2)\ge 7$ via non-transversal tropical patchworking (showing also that transversal patchworking peaks at $6$).
+\item Taking monomial-sharing Cartesian products of $B(2,2)\ge 7$ with $B(1,k')\ge k'+1$ yields El~Hilany's benchmark product bounds:
+\[
+B(2m,2m)\ge 7^m,\qquad B(2m+1,2m+1)\ge 2\cdot 7^m,\qquad B(3,k)\ge 7(k-1)\ \ (k\ge 3).
+\]
+In particular, $B(3,3)\ge 14$, $B(5,5)\ge 98$, $B(5,6)\ge 147$, and $B(7,7)\ge 686$, with asymptotic diagonal base $\sqrt{7}\approx 2.645751$.
+\end{itemize}
+
+In this paper we introduce a completely elementary, tropical-free dimension-raising mechanism---the \emph{universal $d$-fold monomial-switching lift}---and formalize the entire theory from first principles in Lean~4.36.0. The key observation is that a single auxiliary variable $z>0$ and a telescoping switching polynomial $P_d(x,z)$ can turn one distinguished monomial $m_*(x)$ ``OFF'' ($z\approx 0$, yielding $R_{\mathrm{off}}$ roots) and ``ON'' across $d$ distinct positive levels $z\approx 1, 1+\eta, \dots, 1+(d-1)\eta$ (yielding $d R_{\mathrm{on}}$ roots), while deleting the top monomial $z^{dM}$ from $P_d$ collapses $P_d$ to a nonzero scalar multiple of $P_{d-1}$. Hence the operator is \emph{closed under arbitrary iteration} in dimension and codimension.
+
+\subsection{Main Results}
+
+\begin{theorem}[Universal $d$-Fold Monomial-Switching Lift; Lean: \texttt{SwitchableSystem.lift}]\label{thm:lift}
+Let $F(x)=0$ be an $n$-variable Laurent system supported on $S\subset \Z^n$ with $0\in S$ and $|S|\le n+k+1$, and let $w_*\in S\setminus\{0\}$ be a distinguished non-constant monomial. Suppose $F(x)=0$ has $R_{\mathrm{on}}$ distinct nondegenerate positive roots and the deleted system $F_{\mathrm{off}}(x)=0$ (obtained by setting the coefficient of $x^{w_*}$ to $0$ in every equation) has $R_{\mathrm{off}}$ distinct nondegenerate positive roots. Then for every integer $d\ge 1$, there exists an $(n+1)$-variable Laurent system supported on $S'\subset\Z^{n+1}$ with $0\in S'$, $|S'|\le (n+1)+(k+d-1)+1$, and a distinguished monomial $w'_*\in S'\setminus\{0\}$ whose ON state has $d R_{\mathrm{on}} + R_{\mathrm{off}}$ distinct nondegenerate positive roots and whose OFF state has $(d-1) R_{\mathrm{on}} + R_{\mathrm{off}}$ distinct nondegenerate positive roots.
+\end{theorem}
+
+Combined with uniform denominator clearing (\texttt{HasLaurentSystem.toSparseSystem}) and our switchable bivariate linear base (\texttt{bivariate\_codim\_switchable}), Theorem~\ref{thm:lift} yields the following unconditional pure-Lean~4 lower bounds for genuine polynomial systems:
+
+\begin{theorem}[Headline Fewnomial Records; Lean: \texttt{MonomialSwitching.Records}]\label{thm:records}
+Every bound below is realized by a genuine polynomial system in $\R[x_1,\dots,x_n]$ supported on at most $n+k+1$ monomials with pairwise distinct nondegenerate positive roots ($\det J\ne 0$):
+\begin{enumerate}
+\item \textbf{Bihan's sharp circuit bound ($\forall n\ge 1$):} $B(n,1)\ge n+1$.
+\item \textbf{3D quadratic band ($\forall k\ge 2$):}
+\[
+B(3,k)\;\ge\; 3\bigl(\lfloor k/2\rfloor + 1\bigr)\bigl(\lceil k/2\rceil + 1\bigr) - 3.
+\]
+In particular, $B(3,2)\ge 9$, $B(3,3)\ge 15$, $B(3,4)\ge 24$, $B(3,5)\ge 33$, $B(3,6)\ge 45$, $B(3,7)\ge 57$, strictly beating El~Hilany's product $7(k-1)$ for every $k\ge 3$.
+\item \textbf{Universal Fibonacci diagonal ($\forall n\ge 2$):}
+\[
+B(n,n)\;\ge\; 3 F_{2n-1},
+\]
+where $F_1=F_2=1$, $F_{m+2}=F_{m+1}+F_m$. In particular, $B(3,3)\ge 15 > 14$, $B(5,5)\ge 102 > 98$, and $B(7,7)\ge 699 > 686$, with asymptotic growth $3 F_{2n-1} \sim \frac{3}{\sqrt{5}}\varphi^{2n-1} \approx 0.829\cdot (2.618034)^n$.
+\item \textbf{High-codimension and linear codim-$2/3$ families:} $B(5,6)\ge 165 > 147$, $B(n,2)\ge 3n$ ($\forall n\ge 2$; giving $B(4,2)\ge 12$, $B(5,2)\ge 15$), and $B(n,3)\ge 9n-12$ ($\forall n\ge 3$; giving $B(4,3)\ge 24$, $B(5,3)\ge 33$).
+\item \textbf{Exponential product families ($\forall r\ge 1$):} $B(3r,3r)\ge 15^r > 14^r$, $B(5r,5r)\ge 102^r > 98^r$, $B(7r,7r)\ge 699^r > 686^r$, $B(3r,2r)\ge 9^r$, $B(4r,2r)\ge 12^r$, and $B(4r,3r)\ge 24^r$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Conditional All-Odd-Dimension Dominance over El~Hilany]\label{cor:odd}
+Assuming El~Hilany's tropical theorem \cite{ElHilany2017} in the form \texttt{HasLaurentSystem 2 2 7}, monomial-sharing multiplication with our unconditional $B(3,3)\ge 15$ yields (\texttt{conditional\_odd\_diagonal\_beats\_el\_hilany}):
+\[
+B(2m+3,\, 2m+3) \;\ge\; 15\cdot 7^m \;>\; 14\cdot 7^m \qquad (\forall m\ge 0),
+\]
+improving El~Hilany's product bound by a strict factor of $15/14$ ($+7.14\%$) in \emph{every} odd dimension $n\ge 3$.
+\end{corollary}
+
+\begin{remark}[Transparent Boundaries vs.\ El~Hilany~(2017)]
+Without invoking $B(2,2)\ge 7$, our pure-Lean~4 construction does \emph{not} surpass El~Hilany on even diagonal dimensions ($B(2,2)\ge 6 < 7$, $B(4,4)\ge 39 < 49$, $B(6,6)\ge 267 < 343$), on odd diagonal dimensions $n\ge 9$ ($3 F_{17}=4791 < 4802 = 7^4\cdot 2$), or on the asymptotic diagonal base ($\varphi^2 \approx 2.618034 < \sqrt{7}\approx 2.645751$). Moreover, applying $d=2$ switching directly to a $(2,2)$ system with $R_{\mathrm{on}}=7$ cannot exceed $B(3,3)\ge 2\cdot 7 + 3 = 17 < \sqrt{7}^3\approx 18.52$, because deleting any monomial from a $(2,2)$ system leaves a planar circuit $(2,1)$ with at most $B(2,1)=3$ positive roots.
+\end{remark}
+
+\section{Proof of the Universal $d$-Fold Monomial-Switching Lift}
+
+\subsection{The Telescoping Switching Polynomial}
+
+Let $(F, S, w_*)$ be a switchable $n$-variable Laurent system of codimension $k$ with $(R_{\mathrm{on}}, R_{\mathrm{off}})$ roots, and write $m_*(x) = x^{w_*}$ and $F(x) = F_{\mathrm{off}}(x) + v\, m_*(x)$ with $v\in\R^n$. For any integer $d\ge 0$, real parameters $\eta>0$, $\varepsilon\ge 0$, and integer $M\ge 2$, set $r_i := 1 + i\eta$ ($i\in\N$) and define the $(n+1)$-variable Laurent system $\widetilde{F}_{d,\eta,M,\varepsilon}(x,z) = 0$ by:
+\begin{align}
+\widetilde{F}_i(x,z) &\;=\; F_{\mathrm{off},i}(x) + v_i\, m_*(x)\, z \qquad (1\le i\le n), \label{eq:lift-first}\\
+P_d(x,z) &\;=\; \sum_{j=1}^{d} c_j^{(d)}\, z^{jM} + c_*^{(d)}\bigl(m_*(x)\,z - \varepsilon\bigr), \label{eq:lift-last}
+\end{align}
+where
+\[
+c_j^{(d)} := (-1)^{d-j}\!\prod_{i=j}^{d-1} r_i^M \quad (1\le j\le d), \qquad
+c_*^{(d)} := (-1)^d \!\prod_{i=1}^{d-1} r_i^M.
+\]
+Here empty products equal $1$, so for $d=0$ we have $P_0(x,z) = m_*(x)z - \varepsilon$, and for $d\ge 1$ the leading term is $c_d^{(d)} z^{dM} = z^{dM}$.
+
+\begin{lemma}[Support Count and Exact Telescoping]\label{lem:telescope}
+Suppose $d\ge 1$ and $M\ge 2$.
+\begin{enumerate}
+\item Every equation of $\widetilde{F}_{d,\eta,M,\varepsilon}$ is supported in
+\[
+S' \;=\; \bigl\{( \alpha, 0) : \alpha\in S\setminus\{w_*\}\bigr\} \;\cup\; \{(w_*,1)\} \;\cup\; \bigl\{(0, jM) : 1\le j\le d\bigr\},
+\]
+which contains $0=(0,0)$ (since $w_*\ne 0$), contains $w'_* := (0, dM)\ne 0$, and satisfies $|S'|\le (|S|-1)+1+d \le (n+1)+(k+d-1)+1$.
+\item Because $M\ge 2$, the top monomial $w'_*=(0,dM)$ never occurs in $\widetilde{F}_1,\dots,\widetilde{F}_n$, and deleting $w'_*$ from $P_d$ satisfies the exact identity
+\[
+P_d^{\mathrm{off}}(x,z) \;=\; -r_{d-1}^M\, P_{d-1}(x,z)
+\]
+for every $d\ge 1$ (including $d=1$, where $r_0=1$ and $P_1^{\mathrm{off}} = -P_0$). Consequently, the OFF state of $\widetilde{F}_{d,\eta,M,\varepsilon}$ has the exact same set of nondegenerate positive roots as $\widetilde{F}_{d-1,\eta,M,\varepsilon}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $0\in S$ and $w_*\ne 0$, $(0,0)\in S'$. The last coordinates of $(\alpha,0)$, $(w_*,1)$, and $(0,jM)$ are $0$, $1$, and $jM\ge 2$ respectively, so $w'_*=(0,dM)$ is disjoint from all supports of $\widetilde{F}_1,\dots,\widetilde{F}_n$ and from $\{0,(w_*,1)\}$. For $1\le j\le d-1$, separating the $i=d-1$ factor in $\prod_{i=j}^{d-1} r_i^M$ gives $c_j^{(d)} = -r_{d-1}^M c_j^{(d-1)}$, and similarly $c_*^{(d)} = -r_{d-1}^M c_*^{(d-1)}$. Since $-r_{d-1}^M < 0$ is nonzero, scaling the last row by $-r_{d-1}^M$ preserves both zeros and invertibility of the logarithmic Jacobian.
+\end{proof}
+
+\subsection{Three-Stage Banach-Contraction Persistence}
+
+By Lemma~\ref{lem:telescope}, Theorem~\ref{thm:lift} follows once we prove that for every $d\ge 0$:
+\begin{equation}\label{eq:quantified}
+\exists\,\eta_0>0,\ \forall\,\eta\in(0,\eta_0),\ \exists\,M_0,\ \forall\,M\ge M_0,\ \exists\,\varepsilon_0>0,\ \forall\,\varepsilon\in(0,\varepsilon_0),
+\end{equation}
+the system $\widetilde{F}_{d,\eta,M,\varepsilon}$ admits $d R_{\mathrm{on}} + R_{\mathrm{off}}$ pairwise distinct nondegenerate positive roots. Indeed, applying \eqref{eq:quantified} simultaneously to $d$ and $d-1$ allows us to choose a single common triple $(\eta, M, \varepsilon)$ with $M\ge 2$ working for both the ON state ($d$) and the OFF state ($d-1$).
+
+We prove \eqref{eq:quantified} in three decoupled one-parameter $C^1$ persistence stages, each invoking a general Newton--Banach contraction lemma in log-coordinates $u_j=\log x_j$ (\texttt{exists\_roots\_near\_of\_c1\_limit} in \texttt{RootPersistence.lean}):
+
+\begin{description}
+\item[Stage 1 (Scaling $r\to 1$)] Consider the $n$-variable system $F_{\mathrm{off}}(x) + r v m_*(x)=0$. At $r=1$ it has $R_{\mathrm{on}}$ simple positive roots. By $C^1$ persistence, there exists $r_{\mathrm{tol}}>0$ such that for all $|r-1|<r_{\mathrm{tol}}$, the scaled system retains $R_{\mathrm{on}}$ distinct simple positive roots. Set $\eta_0 := \min(\frac{1}{2}, \frac{r_{\mathrm{tol}}}{d+1})$, so $r_q = 1+q\eta \in (1, 1+r_{\mathrm{tol}})$ for all $1\le q\le d-1$.
+
+\item[Stage 2 ($M\to\infty$ at $\varepsilon=0$)] Fix $\eta\in(0,\eta_0)$ and set $\varepsilon=0$. For $d=0$ there are $0$ ON roots. For $d\ge 1$, we localize $d$ disjoint bands in $z$:
+\begin{itemize}
+\item \emph{Chart $\mathrm{ON}_0$ ($z=e^{s/(M-1)}$):} Dividing $P_d(x,z)$ by $D_0 z$ where $D_0 = (-1)^{d-1}\prod_{i=1}^{d-1} r_i^M$ yields
+\[
+\frac{P_d(x,z)}{D_0 z} \;=\; e^s - m_*(x) + \sum_{j=2}^{d} (-1)^{j-1} e^s \prod_{i=1}^{j-1} \left(\frac{z}{r_i}\right)^M.
+\]
+Since $z\to 1 < 1+\eta\le r_i$, every tail term and its $s$-derivative decay as $O(\rho^M)$ with $\rho = \frac{1+\eta/2}{1+\eta}<1$. The limit system $(F(x), e^s - m_*(x))=0$ has lower block-triangular invertible Jacobian at each of the $R_{\mathrm{on}}$ roots $(u_0, \log m_*(e^{u_0}))$, yielding $R_{\mathrm{on}}$ simple roots with $z\in(\frac{3}{4}, 1+\frac{\eta}{4})$ for large $M$.
+
+\item \emph{Chart $\mathrm{ON}_q$ ($1\le q\le d-1$, $z = r_q e^{s/M}$):} Dividing $P_d(x,z)$ by $D_q = (-1)^{d-q-1}(\prod_{i=q}^{d-1} r_i^M) r_q^{qM}$ isolates the dominant pair $j=q, q+1$:
+\begin{align*}
+\frac{P_d(x,z)}{D_q} &\;=\; e^{(q+1)s} - e^{qs}
++ (-1)^{q+1} m_*(x) z\, r_q^{-M} \prod_{i=1}^{q-1}\left(\frac{r_i}{r_q}\right)^M \\
+&\quad + \sum_{j=1}^{q-1} (-1)^{q+1-j} e^{js} \prod_{i=j}^{q-1}\left(\frac{r_i}{r_q}\right)^M
++ \sum_{j=q+2}^{d} (-1)^{j-q-1} e^{js} \prod_{i=q+1}^{j-1}\left(\frac{r_q}{r_i}\right)^M.
+\end{align*}
+Every ratio $1/r_q$, $r_i/r_q$ ($i<q$), and $r_q/r_i$ ($i>q$) lies strictly in $(0,1)$, so all error terms converge uniformly in $C^1$ to $0$. The limit system $(F_{\mathrm{off}}(x)+r_q v m_*(x),\, e^{(q+1)s}-e^{qs})=0$ has block-diagonal invertible Jacobian at $(u_q, 0)$ (since $\frac{d}{ds}(e^{(q+1)s}-e^{qs})\big|_{s=0}=1$), yielding $R_{\mathrm{on}}$ simple roots with $z\in(r_q-\frac{\eta}{4}, r_q+\frac{\eta}{4})$ for large $M$.
+\end{itemize}
+Because the intervals $(\frac{3}{4}, 1+\frac{\eta}{4})$ and $(r_q-\frac{\eta}{4}, r_q+\frac{\eta}{4})$ are pairwise disjoint, all $d R_{\mathrm{on}}$ roots of $\widetilde{F}_{d,\eta,M,0}$ are pairwise distinct and satisfy $z>\frac{3}{4}$.
+
+\item[Stage 3 ($\varepsilon\to 0^+$ at fixed $\eta, M\ge 2$)]
+\begin{itemize}
+\item \emph{ON persistence:} Because $c_0^{(d)} = -\varepsilon c_*^{(d)}$ is a \emph{constant} term (exponent $0$), the logarithmic Jacobian of $\widetilde{F}_{d,\eta,M,\varepsilon}$ is identically independent of $\varepsilon$. Thus the $d R_{\mathrm{on}}$ roots at $\varepsilon=0$ persist for all $\varepsilon\in(0,\varepsilon_{\mathrm{on}})$ as $d R_{\mathrm{on}}$ distinct simple roots with $z>\frac{1}{2}$.
+\item \emph{OFF chart ($z=\varepsilon e^w$):} Dividing $P_d(x,\varepsilon e^w)$ by $c_*^{(d)}\varepsilon$ gives
+\[
+\frac{P_d(x,\varepsilon e^w)}{c_*^{(d)}\varepsilon} \;=\; m_*(x) e^w - 1 + \sum_{j=1}^{d} \frac{c_j^{(d)}}{c_*^{(d)}}\, \varepsilon^{jM-1} e^{jMw}.
+\]
+Since $jM-1\ge 1$ for $j\ge 1, M\ge 2$, the sum vanishes in $C^1$ as $\varepsilon\to 0^+$, and the first $n$ equations converge in $C^1$ to $F_{\mathrm{off}}(x)=0$. The lower block-triangular limit yields $R_{\mathrm{off}}$ distinct simple roots with $z<\frac{1}{2}$ for all $\varepsilon\in(0,\varepsilon_{\mathrm{off}})$.
+\end{itemize}
+Taking $\varepsilon_0 := \min(\varepsilon_{\mathrm{on}}, \varepsilon_{\mathrm{off}})$, the $d R_{\mathrm{on}}$ ON roots ($z>\frac{1}{2}$) and $R_{\mathrm{off}}$ OFF roots ($z<\frac{1}{2}$) are disjoint, completing the proof of Theorem~\ref{thm:lift}.
+\end{description}
+
+\section{Switchable Bivariate Base and Derivation of Records}
+
+In \texttt{BivariateBase.lean}, we strengthen the inductive bivariate construction $B(2,k)\ge 3k$ by tracking the newly inserted rational-exponent term $t_* = (c_1, a_1, b_1)$:
+\begin{itemize}
+\item For $k=1$, the base system $x^D + y^D = 1$, $-\frac{4}{5} + \frac{9}{10} u + u^{1/32}(1-u)^2 = 0$ ($u=x^D$) has $3$ simple positive roots; deleting the $b=2$ monomial $u^{1/32}(1-u)^2$ leaves $-\frac{4}{5}+\frac{9}{10}u=0$ with unique simple root $u=\frac{8}{9}\in(0,1)$, giving \texttt{SwitchableSystem 2 1 3 1}.
+\item For $k=m+1\ge 2$, the inductive insertion prepends a term with $b_1 = M \ge 2$ ($b_1\notin\{0,1\}$, hence disjoint from $\{1, x^D, y^D\}$) to the shifted $k=m$ polynomial carrying $3m$ simple roots, giving \texttt{SwitchableSystem 2 k (3k) (3(k-1))}.
+\end{itemize}
+
+Applying Theorem~\ref{thm:lift} now reduces every record in Theorem~\ref{thm:records} to elementary arithmetic:
+\begin{itemize}
+\item \textbf{Circuits ($k=1$):} Iterating $d=1$ on $x^2-3x+2=0$ (\texttt{SwitchableSystem 1 1 2 1}) gives $(n, 1, n+1, 1)$ for all $n\ge 1$.
+\item \textbf{3D quadratic band ($B(3,k)$):} For $k\ge 2$, set $a=\lfloor k/2\rfloor\ge 1$, $b=\lceil k/2\rceil\ge 1$. Applying $d=b$ switching to $(2, a+1, 3(a+1), 3a)$ gives codimension $(a+1)+b-1=k$ and
+\[
+R_{\mathrm{on}} \;=\; b\cdot 3(a+1) + 3a \;=\; 3(a+1)(b+1) - 3.
+\]
+\item \textbf{Fibonacci diagonal ($B(n,n)$):} Iterating $d=2$ on $(2,2,6,3) = (2,2,3 F_3, 3 F_2)$ applies the matrix $\bigl(\begin{smallmatrix}2 & 1\\ 1 & 1\end{smallmatrix}\bigr)$, advancing the Fibonacci index by $+2$ at every dimension step: $(n, n, 3 F_{2n-1}, 3 F_{2n-2})$.
+\item \textbf{Codimension $2$ and $3$:} Iterating $d=1$ on $(2,2,6,3)$ yields $(n,2,3n,3)$ ($\forall n\ge 2$); iterating $d=1$ on $(3,3,15,9)$ yields $(n,3,9n-12,9)$ ($\forall n\ge 3$).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Comparison of our pure Lean~4 \texttt{MonomialSwitching} bounds against El~Hilany~(2017) products and prior records.}
+\label{tab:comparison}
+\begin{tabular}{@{}lcrrrrl@{}}
+\toprule
+$(n,k)$ & Mon. & \textbf{Lean~4} & El~Hilany & Prior & $\sqrt{7}^n$ & Status \\
+\midrule
+$(3,2)$ & $6$  & $\mathbf{9}$   & $7$ (2D) & $8$  & --- & \textbf{New record ($+1$)} \\
+$(3,3)$ & $7$  & $\mathbf{15}$  & $14$ & $14$ & $18.52$ & \textbf{Beats El~Hilany ($+1$)} \\
+$(3,4)$ & $8$  & $\mathbf{24}$  & $21$ & $21$ & --- & \textbf{Beats El~Hilany ($+3$)} \\
+$(3,5)$ & $9$  & $\mathbf{33}$  & $28$ & $28$ & --- & \textbf{Beats El~Hilany ($+5$)} \\
+$(3,6)$ & $10$ & $\mathbf{45}$  & $35$ & $35$ & --- & \textbf{Beats El~Hilany ($+10$)} \\
+$(3,7)$ & $11$ & $\mathbf{57}$  & $42$ & $42$ & --- & \textbf{Beats El~Hilany ($+15$)} \\
+$(4,2)$ & $7$  & $\mathbf{12}$  & ---  & $11$ & --- & \textbf{New record ($+1$)} \\
+$(4,3)$ & $8$  & $\mathbf{24}$  & $21$ & $21$ & --- & \textbf{New record ($+3$)} \\
+$(5,2)$ & $8$  & $\mathbf{15}$  & ---  & $14$ & --- & \textbf{New record ($+1$)} \\
+$(5,5)$ & $11$ & $\mathbf{102}$ & $98$ & $98$ & $129.64$ & \textbf{Beats El~Hilany ($+4$)} \\
+$(5,6)$ & $12$ & $\mathbf{165}$ & $147$ & $147$ & --- & \textbf{Beats El~Hilany ($+18$)} \\
+$(7,7)$ & $15$ & $\mathbf{699}$ & $686$ & $686$ & $907.49$ & \textbf{Beats El~Hilany ($+13$)} \\
+\midrule
+$(2,2)$ & $5$  & $6$            & $\mathbf{7}$     & $7$  & $7.00$  & El~Hilany leads \\
+$(4,4)$ & $9$  & $39$           & $\mathbf{49}$    & $49$ & $49.00$ & El~Hilany leads \\
+$(6,6)$ & $13$ & $267$          & $\mathbf{343}$   & $343$ & $343.00$ & El~Hilany leads \\
+$(9,9)$ & $19$ & $4791$         & $\mathbf{4802}$  & $4802$ & $6352.45$ & El~Hilany leads (pure); \\
+        &      &                &                  &      &         & \textbf{$15\cdot 7^3=5145$} (Cor.~\ref{cor:odd}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formalization in Lean~4 and Independent 260-Digit Verification}
+
+The entire proof is formalized in Lean~4.36.0 across five modules under \texttt{lean/MonomialSwitching/}:
+\begin{enumerate}\sloppy
+\item \texttt{PrimalSystem.lean}: genuine multivariate polynomial systems (\texttt{SparseSystem}), Laurent clearing (\texttt{HasLaurentSystem.\allowbreak toSparseSystem}), monomial-sharing products (\texttt{mul}, \texttt{pow}), \texttt{SwitchableSystem}, and the 1D base \texttt{switchable\_1\_1}.
+\item \texttt{RootPersistence.lean}: quantitative Newton--Banach contraction in $\R^m$ (\texttt{exists\_root\_of\_banach}), filter-based $C^1$ persistence for finite families of simple roots, and exact log-Laurent Fr\'echet derivatives.
+\item \texttt{SwitchLift.lean}: exact telescoping (\texttt{isNondegenPosLaurentRoot\_\allowbreak erase\_liftedSys}), Stages 1--3, and the Grand Master Theorem \texttt{SwitchableSystem.lift}.
+\item \texttt{BivariateBase.lean}: constructive switchable bivariate base \texttt{bivariate\_codim\_\allowbreak switchable} for all $k\ge 1$.
+\item \texttt{Records.lean} and \texttt{Audit.lean}: all 29 audited theorems and \texttt{\#print axioms} verification confirming strictly \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}, zero \texttt{admit}, and zero \texttt{native\_decide}.
+\end{enumerate}
+
+As an independent numerical sanity check, \texttt{scripts/verify\_switching\_records.py} constructs explicit integer-exponent systems and certifies every positive root at 260-digit \texttt{mpmath} precision via scale-invariant log-Newton polishing (Table~\ref{tab:mpmath}).
+
+\begin{table}[ht]
+\centering
+\caption{Independent 260-digit \texttt{mpmath} certification of explicit sparse systems.}
+\label{tab:mpmath}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+System & Dim & Monomials & Roots & Max rel.\ residual & Min $|\det J_{\mathrm{norm}}|$ \\
+\midrule
+Base $B(2,2)$ ON  & 2 & 5/5 &  6 & $1.16\times 10^{-197}$ & $6.25\times 10^{-10}$ \\
+Base $B(2,2)$ OFF & 2 & 4/4 &  3 & $2.08\times 10^{-257}$ & $1.53\times 10^{-2}$ \\
+$B(3,2)\ge 9$ ON  & 3 & 6/6 &  9 & $1.74\times 10^{-190}$ & $7.81\times 10^{-14}$ \\
+$B(3,3)\ge 15$ ON & 3 & 7/7 & 15 & $1.74\times 10^{-190}$ & $7.81\times 10^{-14}$ \\
+$B(3,3)$ OFF ($=B(3,2)$) & 3 & 6/6 & 9 & $1.74\times 10^{-190}$ & $7.81\times 10^{-14}$ \\
+Multi-branch $d=3$ & 3 & 8/8 & 21 & $1.74\times 10^{-190}$ & $7.81\times 10^{-14}$ \\
+$B(4,2)\ge 12$ ON & 4 & 7/7 & 12 & $5.76\times 10^{-204}$ & $4.77\times 10^{-17}$ \\
+$B(4,3)\ge 24$ ON & 4 & 8/8 & 24 & $1.01\times 10^{-185}$ & $1.95\times 10^{-19}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{Bihan2007}
+F.~Bihan, \emph{Polynomial systems supported on circuits}, J.~Pure Appl.~Algebra \textbf{209} (2007), 569--578.
+\bibitem{BihanRojasSottile2007}
+F.~Bihan, J.~M.~Rojas, and F.~Sottile, \emph{Sharpness of fewnomial bounds and the number of components of fewnomial hypersurfaces}, Algorithms in Algebraic Geometry, IMA Vol.~Math.~Appl. \textbf{146} (2008), 15--20.
+\bibitem{BihanSottile2007}
+F.~Bihan and F.~Sottile, \emph{New fewnomial upper bounds from Gale dual polynomial systems}, Mosc.~Math.~J. \textbf{7} (2007), 387--407.
+\bibitem{ElHilany2017}
+B.~El~Hilany, \emph{Constructing polynomial systems with many positive solutions using tropical geometry}, Rev.~Mat.~Complut. \textbf{31} (2018), 525--544 (\texttt{arXiv:1703.02272}).
+\bibitem{Haas2002}
+B.~Haas, \emph{A simple counterexample to Kouchnirenko's conjecture}, Beitr.~Algebra Geom. \textbf{43} (2002), 1--8.
+\bibitem{Khovanskii1991}
+A.~G.~Khovanskii, \emph{Fewnomials}, Translations of Mathematical Monographs, Vol.~88, AMS, 1991.
+\end{thebibliography}
+
+\end{document}

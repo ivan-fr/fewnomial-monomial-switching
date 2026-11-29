@@ -1,0 +1,69 @@
+name: Verify Pure Lean 4 Proofs & 260-Digit Switching Certificates
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lean-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Fetch Mathlib cache and build MonomialSwitching
+        working-directory: lean
+        run: |
+          lake exe cache get || true
+          lake build MonomialSwitching
+
+      - name: Strict axiom, sorry, and native_decide audit
+        working-directory: lean
+        run: |
+          python3 - <<'EOF'
+          import pathlib, re, sys
+          bad = []
+          for p in [pathlib.Path("MonomialSwitching.lean")] + sorted(pathlib.Path("MonomialSwitching").glob("*.lean")):
+              txt = p.read_text()
+              # Strip /- ... -/ block comments and -- line comments
+              txt = re.sub(r'/-.*?-/', '', txt, flags=re.S)
+              txt = re.sub(r'--[^\n]*', '', txt)
+              for m in re.finditer(r'\b(sorry|admit|native_decide|sorryAx|ofReduceBool)\b', txt):
+                  bad.append((str(p), m.group(0)))
+          if bad:
+              print("ERROR: Forbidden proof shortcuts found:", bad)
+              sys.exit(1)
+          print("CLEAN: 0 sorry/admit/native_decide/sorryAx/ofReduceBool in Lean code.")
+          EOF
+          lake env lean MonomialSwitching/Audit.lean > audit_out.txt
+          cat audit_out.txt
+          if grep -E '(sorryAx|ofReduceBool|trustCompiler)' audit_out.txt; then
+            echo "ERROR: Non-standard axiom detected!"
+            exit 1
+          fi
+          COUNT=$(grep -c "depends on axioms:" audit_out.txt)
+          echo "Audited $COUNT theorems strictly on [propext, Classical.choice, Quot.sound]."
+          test "$COUNT" -eq 29
+
+  python-260digit-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python & mpmath
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run 260-digit independent verification
+        run: |
+          pip install mpmath
+          python3 scripts/verify_switching_records.py
