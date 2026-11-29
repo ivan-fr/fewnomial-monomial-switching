@@ -50,7 +50,7 @@ jobs:
           fi
           COUNT=$(grep -c "depends on axioms:" audit_out.txt)
           echo "Audited $COUNT theorems strictly on [propext, Classical.choice, Quot.sound]."
-          test "$COUNT" -eq 29
+          test "$COUNT" -eq 37
 
   python-260digit-verify:
     runs-on: ubuntu-latest

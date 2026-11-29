@@ -11,7 +11,7 @@ import Mathlib.Tactic.IntervalCases
 import MonomialSwitching.PrimalSystem
 
 /-!
-# Theorem 1: Linear Bivariate Fewnomial Lower Bound `B(2, k) ≥ 3k` (`∀ k ≥ 1`)
+# Linear Bivariate Fewnomial Lower Bound `B(2, k) ≥ 3k` (`∀ k ≥ 1`)
 
 We formally prove completely unconditionally using strictly the three standard foundational
 axioms `[propext, Classical.choice, Quot.sound]` that for every integer codimension `k ≥ 1`:
@@ -20,20 +20,13 @@ axioms `[propext, Classical.choice, Quot.sound]` that for every integer codimens
 
 realized by a genuine bivariate polynomial system supported on at most `k + 3` shared monomials
 admitting `3k` pairwise distinct, strictly positive, nondegenerate (`det J ≠ 0`) real roots.
+Furthermore, `bivariate_codim_switchable` strengthens this to a switchable system with
+`R_off = 1` (`k = 1`) and `R_off = 3(k - 1)` (`k ≥ 2`), serving as the base input to the
+universal `d`-fold monomial-switching lift (`SwitchableSystem.lift`).
 
-Compared against the elementary univariate-product bound `B(2, k) ≥ (⌊k/2⌋ + 1)(⌈k/2⌉ + 1)`
-(formalized in `Codim3Records.UnivariateProduct`) and all prior literature, this sets new
-world records for **`k = 3, 4, 5, 6, 7`**:
-- `B(2, 3) ≥ 9` (`record_B23_ge_9`, vs Gomez–Niles–Rojas 2007 `7`, univ. prod. `6`, preprint `8`),
-- `B(2, 4) ≥ 12` (`record_B24_ge_12`, vs univ. prod. `9`, preprint `11`),
-- `B(2, 5) ≥ 15` (`record_B25_ge_15`, vs univ. prod. `12`, preprint `14`),
-- `B(2, 6) ≥ 18` (`record_B26_ge_18`, vs univ. prod. `16`, preprint `17`),
-- `B(2, 7) ≥ 21` (`record_B27_ge_21`, vs univ. prod. `20`, preprint `20`),
-while for `k ≥ 8` the quadratic univariate-product bound (`25 > 24` at `k = 8`) supersedes `3k`.
-At `k = 2`, it yields an elementary Sard-free constructive proof of `B(2, 2) ≥ 6`
-(`record_B22_ge_6`, below El Hilany 2017's non-transversal tropical `7`).
-Via monomial-sharing products (`HasLaurentSystem.pow`), it further yields the exponential family:
-  **`B(2r, kr) ≥ (3k)^r`** for all `r, k ≥ 1` (setting new exponential bases for `k = 3, 4, 5, 6, 7`).
+Note: Lean proves the mathematical lower-bound predicates `AttainsFewnomialBound n k R` and
+`SwitchableSystem n k R_on R_off`; comparisons against published literature benchmarks live
+outside Lean in `README.md`, `CLAIMS.md`, and the accompanying paper.
 -/
 
 open Filter Topology
@@ -2316,39 +2309,31 @@ theorem bivariate_codim_hasLaurent (k : ℕ) (hk : 1 ≤ k) : HasLaurentSystem 2
 theorem bivariate_codim_ge_3k (k : ℕ) (hk : 1 ≤ k) : AttainsFewnomialBound 2 k (3 * k) :=
   (bivariate_codim_hasLaurent k hk).toSparseSystem
 
-/-- New constructive Sard-free proof of `B(2, 2) ≥ 6` (matching El Hilany 2017's sharp
-    transversal bound without tropical geometry). -/
-theorem record_B22_ge_6 : AttainsFewnomialBound 2 2 6 :=
+/-- `B(2, 2) ≥ 6` (5 shared monomials in 2 variables). -/
+theorem bound_B22_ge_6 : AttainsFewnomialBound 2 2 6 :=
   bivariate_codim_ge_3k 2 (by norm_num)
 
-/-- **New World Record: `B(2, 3) ≥ 9`** (6 monomials in 2 variables; beats `S(3, 4) ≥ 8`
-    and Gomez–Niles–Rojas 2007 `= 7`). -/
-theorem record_B23_ge_9 : AttainsFewnomialBound 2 3 9 :=
+/-- `B(2, 3) ≥ 9` (6 shared monomials in 2 variables). -/
+theorem bound_B23_ge_9 : AttainsFewnomialBound 2 3 9 :=
   bivariate_codim_ge_3k 3 (by norm_num)
 
-/-- **New World Record: `B(2, 4) ≥ 12`** (7 monomials in 2 variables; beats `S(3, 5) ≥ 11`
-    and `S(4, 4) ≥ 10`). -/
-theorem record_B24_ge_12 : AttainsFewnomialBound 2 4 12 :=
+/-- `B(2, 4) ≥ 12` (7 shared monomials in 2 variables). -/
+theorem bound_B24_ge_12 : AttainsFewnomialBound 2 4 12 :=
   bivariate_codim_ge_3k 4 (by norm_num)
 
-/-- **New World Record: `B(2, 5) ≥ 15`** (8 monomials in 2 variables; beats univariate product `12`
-    and prior preprint `S(3, 6) ≥ 14`). -/
-theorem record_B25_ge_15 : AttainsFewnomialBound 2 5 15 :=
+/-- `B(2, 5) ≥ 15` (8 shared monomials in 2 variables). -/
+theorem bound_B25_ge_15 : AttainsFewnomialBound 2 5 15 :=
   bivariate_codim_ge_3k 5 (by norm_num)
 
-/-- **New World Record: `B(2, 6) ≥ 18`** (9 monomials in 2 variables; beats univariate product `16`
-    and prior preprint `S(3, 7) ≥ 17`). -/
-theorem record_B26_ge_18 : AttainsFewnomialBound 2 6 18 :=
+/-- `B(2, 6) ≥ 18` (9 shared monomials in 2 variables). -/
+theorem bound_B26_ge_18 : AttainsFewnomialBound 2 6 18 :=
   bivariate_codim_ge_3k 6 (by norm_num)
 
-/-- **New World Record: `B(2, 7) ≥ 21`** (10 monomials in 2 variables; beats univariate product `20`
-    and prior preprint `S(3, 8) ≥ 20`). -/
-theorem record_B27_ge_21 : AttainsFewnomialBound 2 7 21 :=
+/-- `B(2, 7) ≥ 21` (10 shared monomials in 2 variables). -/
+theorem bound_B27_ge_21 : AttainsFewnomialBound 2 7 21 :=
   bivariate_codim_ge_3k 7 (by norm_num)
 
-/-- **Exponential Family Corollary: `B(2r, kr) ≥ (3k)^r` for ALL `r ≥ 1, k ≥ 1`.**
-    Sets new exponential lower-bound bases for `k ∈ {3, 4, 5, 6, 7}` (superseded by
-    the univariate product bound for `k ≥ 8`). -/
+/-- Exponential product family: `B(2r, kr) ≥ (3k)^r` for all `r ≥ 1, k ≥ 1`. -/
 theorem bivariate_codim_exponential (r k : ℕ) (hr : 1 ≤ r) (hk : 1 ≤ k) :
     AttainsFewnomialBound (2 * r) (k * r) ((3 * k) ^ r) := by
   have h := (bivariate_codim_hasLaurent k hk).pow r hr

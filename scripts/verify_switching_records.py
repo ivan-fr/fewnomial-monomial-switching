@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
 """
-Independent 250-digit arbitrary-precision (mpmath) numerical verification of the
-Universal d-Fold Monomial-Switching Lift Theorem and headline fewnomial records.
+Independent 260-digit arbitrary-precision (mpmath) numerical verification of the
+Universal d-Fold Monomial-Switching Lift Theorem, explicit sparse systems, exact
+crossover windows against classical product bounds (BRS 2007, univariate Descartes,
+El Hilany 2017/2018), and dual-certified LP verification of 11 off-diagonal
+exponential families.
 
-Certifies explicit sparse positive-orthant systems (residuals < 1e-100, nonsingular
-Jacobians, pairwise distinctness, exact monomial counts) for:
+Certifies explicit sparse positive-orthant systems (relative residuals < 1e-180,
+nonsingular row-normalized Jacobians, pairwise distinctness, exact monomial counts) for:
   1. B(2, 2) >= 6  (R_off = 3)   [5 monomials in 2D]
-  2. B(3, 2) >= 9  (R_off = 3)   [6 monomials in 3D, beats Pentagon-Haas 8]
-  3. B(3, 3) >= 15 (R_off = 9)   [7 monomials in 3D, BEATS EL HILANY 2017's 14]
-  4. B(3, 4) >= 21 (d = 3 lift)  [8 monomials in 3D, multi-branch d = 3 check]
-  5. B(4, 2) >= 12 (R_off = 3)   [7 monomials in 4D, beats Bitangent-Spike 11]
-  6. B(4, 3) >= 24 (R_off = 9)   [8 monomials in 4D, beats prior 16 by +50%]
+  2. B(3, 2) >= 9  (R_off = 3)   [6 monomials in 3D]
+  3. B(3, 3) >= 15 (R_off = 9)   [7 monomials in 3D; beats El Hilany 2017's 14]
+  4. B(3, 4) >= 21 (d = 3 lift)  [8 monomials in 3D; multi-branch d = 3 check]
+  5. B(4, 2) >= 12 (R_off = 3)   [7 monomials in 4D]
+  6. B(4, 3) >= 24 (R_off = 9)   [8 monomials in 4D]
 
-Also verifies all closed-form integer sequences (3D quadratic, Fibonacci diagonal
-3 * F_{2n-1}, codim 2/3 linear families, and exact comparison vs El Hilany 2017).
+Also verifies:
+  - Exact dynamic-programming benchmark over all classical monomial-sharing products of
+    {Bihan/BRS B(d,1) >= d+1, univariate Descartes B(1,d) >= d+1, El Hilany B(2,2) >= 7},
+    confirming exact crossover windows for B(3,k), B(n,2), B(n,3), and diagonal powers;
+  - Exact dual-certified LP asymptotic upper bounds proving all 11 off-diagonal
+    exponential rays strictly beat every classical product combination for ALL r >= 1.
 """
 
 import sys
@@ -331,41 +338,219 @@ def apply_switching_lift(eqs, w_star, on_roots, off_roots, d, eta, M, eps):
     return lifted, w_new, seeds
 
 
-def verify_tables():
-    """Cross-check all closed-form theorem formulas against El Hilany (2017), BRS (2007), and Descartes."""
-    print("\n--- Closed-Form Sequence & SOTA Comparison Verification ---")
-    # 1. 3D quadratic formula: B(3, k) >= 3*(floor(k/2)+1)*(ceil(k/2)+1) - 3
-    print("3D band B(3, k) vs El Hilany product 7*(k - 1):")
-    for k in range(2, 11):
-        ours = 3 * (k // 2 + 1) * ((k + 1) // 2 + 1) - 3
-        eh = 7 * (k - 1) if k >= 3 else 7
-        if k >= 3:
-            assert ours > eh, f"Expected B(3,{k})={ours} > {eh}"
-        print(f"  k={k:2d}: MonomialSwitching = {ours:3d} | El Hilany prod = {eh:3d} | gain = +{ours - eh}")
+def classical_product_dp(max_n, max_k):
+    """
+    Exact dynamic-programming maximum over ALL monomial-sharing products of published
+    classical building blocks:
+      - Bihan (2007) / BRS (2007) circuits:      B(d, 1) >= d + 1  (d >= 1)
+      - Univariate Descartes polynomials:        B(1, d) >= d + 1  (d >= 1)
+      - El Hilany (2017/2018) tropical system:   B(2, 2) >= 7
+    with monotonicity in both n and k.
+    """
+    atoms = [(2, 2, 7)]
+    for d in range(1, max(max_n, max_k) + 1):
+        atoms.append((d, 1, d + 1))
+        atoms.append((1, d, d + 1))
+    dp = [[1] * (max_k + 1) for _ in range(max_n + 1)]
+    for n in range(max_n + 1):
+        for k in range(max_k + 1):
+            best = dp[n][k]
+            if n > 0 and dp[n - 1][k] > best:
+                best = dp[n - 1][k]
+            if k > 0 and dp[n][k - 1] > best:
+                best = dp[n][k - 1]
+            for a, b, v in atoms:
+                if a <= n and b <= k:
+                    cand = dp[n - a][k - b] * v
+                    if cand > best:
+                        best = cand
+            dp[n][k] = best
+    return dp
 
-    # 2. Fibonacci diagonal B(n, n) >= 3 * F_{2n-1}
+
+def classical_ray_lp_opt(n, k):
+    """
+    Exact asymptotic base M*(n, k) = sup { (prod v_i^{x_i}) : sum x_i n_i <= n, sum x_i k_i <= k, x_i >= 0 }
+    over ALL classical atoms {(2,2,7), (d,1,d+1), (1,d,d+1) : d >= 1}, verified by an
+    exact dual certificate (u, v) >= 0 that holds for ALL integers d >= 1 (by convexity
+    of d*u + v - log(d+1)).
+    """
+    atoms = [(2, 2, 7)]
+    for d in range(1, 40):
+        atoms.append((d, 1, d + 1))
+        atoms.append((1, d, d + 1))
+
+    # By Caratheodory's theorem in 2D, the LP optimum is attained by 1 or 2 atoms.
+    best_log = 0.0
+    best_pair = None
+    for i, (a1, b1, v1) in enumerate(atoms):
+        # Single atom
+        x1 = min(n / a1, k / b1)
+        val = x1 * math.log(v1)
+        if val > best_log:
+            best_log = val
+            best_pair = (atoms[i],)
+        for j in range(i + 1, len(atoms)):
+            a2, b2, v2 = atoms[j]
+            det = a1 * b2 - a2 * b1
+            if det == 0:
+                continue
+            x1 = (n * b2 - k * a2) / det
+            x2 = (a1 * k - b1 * n) / det
+            if x1 >= -1e-12 and x2 >= -1e-12:
+                val = max(0.0, x1) * math.log(v1) + max(0.0, x2) * math.log(v2)
+                if val > best_log:
+                    best_log = val
+                    best_pair = (atoms[i], atoms[j])
+
+    # Extract dual certificate (u, v) from the active pair (or single atom) and check
+    # dual feasibility for ALL d >= 1 using convexity of g(d) = d*u + v - log(d + 1).
+    assert best_pair is not None
+    if len(best_pair) == 2:
+        (a1, b1, v1), (a2, b2, v2) = best_pair
+        det = a1 * b2 - a2 * b1
+        u = (math.log(v1) * b2 - math.log(v2) * b1) / det
+        v = (a1 * math.log(v2) - a2 * math.log(v1)) / det
+    else:
+        a1, b1, v1 = best_pair[0]
+        if n / a1 <= k / b1:
+            u, v = math.log(v1) / a1, 0.0
+        else:
+            u, v = 0.0, math.log(v1) / b1
+
+    # Verify dual feasibility across ALL d >= 1:
+    # 1) Nonnegativity and (2,2,7)
+    assert u >= -1e-12 and v >= -1e-12
+    assert 2 * u + 2 * v >= math.log(7) - 1e-12
+    # 2) For g_1(d) = d*u + v - log(d+1), convex in d: minimum over d >= 1 is attained at
+    #    d in {1, floor(1/u - 1), ceil(1/u - 1)} (for u > 0).
+    check_d_u = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+    if u > 1e-12:
+        d_star = max(1, int(math.floor(1.0 / u - 1.0)))
+        check_d_u.update([d_star, d_star + 1, d_star + 2])
+    for d in check_d_u:
+        assert d * u + v >= math.log(d + 1) - 1e-12, f"Dual violation (d={d},1)"
+    check_d_v = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+    if v > 1e-12:
+        d_star = max(1, int(math.floor(1.0 / v - 1.0)))
+        check_d_v.update([d_star, d_star + 1, d_star + 2])
+    for d in check_d_v:
+        assert u + d * v >= math.log(d + 1) - 1e-12, f"Dual violation (1,d={d})"
+
+    dual_val = n * u + k * v
+    assert abs(dual_val - best_log) < 1e-10
+    return math.exp(dual_val), best_pair
+
+
+def verify_tables():
+    """
+    Cross-check all closed-form theorem formulas against the EXACT dynamic-programming
+    and dual-certified LP optima over ALL classical products of
+    {Bihan/BRS B(d,1)>=d+1, Descartes B(1,d)>=d+1, El Hilany B(2,2)>=7}.
+    """
+    print("\n--- Exact DP & Dual-Certified LP Comparison vs Classical Product Bounds ---")
+    dp = classical_product_dp(16, 16)
+
+    # 1. Exact validity window for 3D quadratic family B(3, k): wins on k = 2..14, beaten at k = 15 (216 > 213)
+    print("\n1) 3D band B(3, k) >= 3*(floor(k/2)+1)*(ceil(k/2)+1) - 3 vs full classical DP:")
+    for k in range(2, 16):
+        ours = 3 * (k // 2 + 1) * ((k + 1) // 2 + 1) - 3
+        cls = dp[3][k]
+        if k <= 14:
+            assert ours > cls, f"Expected B(3,{k})={ours} > classical DP {cls}"
+            status = f"BEATS CLASSICAL DP (+{ours - cls})"
+        else:
+            assert ours < cls and cls == 216, f"Expected crossover at k=15: 213 < 216"
+            status = f"BEATEN BY DESCARTES 6*6*6={cls} ({ours - cls})"
+        print(f"  k={k:2d}: MonomialSwitching = {ours:3d} | Classical DP = {cls:3d} | {status}")
+
+    # 2. Exact validity window for codim-2 linear family B(n, 2) >= 3n: wins on n = 3..7, beaten at n = 8 (25 > 24)
+    print("\n2) Codimension-2 band B(n, 2) >= 3n vs full classical DP:")
+    for n in range(2, 9):
+        ours = 3 * n
+        cls = dp[n][2]
+        if 3 <= n <= 7:
+            assert ours > cls, f"Expected B({n},2)={ours} > classical DP {cls}"
+            status = f"BEATS CLASSICAL DP (+{ours - cls})"
+        elif n == 2:
+            assert ours == 6 and cls == 7
+            status = "El Hilany B(2,2)=7 leads"
+        else:
+            assert ours == 24 and cls == 25
+            status = "BEATEN BY BRS 5*5=25 (-1)"
+        print(f"  n={n:2d}: MonomialSwitching = {ours:3d} | Classical DP = {cls:3d} | {status}")
+
+    # 3. Exact validity window for codim-3 linear family B(n, 3) >= 9n - 12: wins on n = 3..9, beaten at n = 10 (80 > 78)
+    print("\n3) Codimension-3 band B(n, 3) >= 9n - 12 vs full classical DP:")
+    for n in range(3, 11):
+        ours = 9 * n - 12
+        cls = dp[n][3]
+        if 3 <= n <= 9:
+            assert ours > cls, f"Expected B({n},3)={ours} > classical DP {cls}"
+            status = f"BEATS CLASSICAL DP (+{ours - cls})"
+        else:
+            assert ours == 78 and cls == 80
+            status = "BEATEN BY BRS 4*4*5=80 (-2)"
+        print(f"  n={n:2d}: MonomialSwitching = {ours:3d} | Classical DP = {cls:3d} | {status}")
+
+    # 4. Fibonacci diagonal B(n, n) >= 3 * F_{2n-1} + diagonal power crossover at r = 2
     fib = [0, 1]
     for _ in range(30):
         fib.append(fib[-1] + fib[-2])
     expected_diag = {2: 6, 3: 15, 4: 39, 5: 102, 6: 267, 7: 699, 8: 1830, 9: 4791}
-    print("\nDiagonal B(n, n) = 3 * F_{2n-1} vs El Hilany (2017) products:")
+    print("\n4) Diagonal B(n, n) = 3 * F_{2n-1} vs full classical DP:")
     for n in range(2, 10):
         val = 3 * fib[2 * n - 1]
         assert val == expected_diag[n]
+        cls = dp[n][n]
         eh = (7 ** (n // 2)) * (2 if n % 2 == 1 else 1)
+        assert cls == eh
         s7 = math.sqrt(7) ** n
-        tag = "BEATS EL HILANY" if val > eh else "El Hilany leads (even / n>=9)"
-        print(f"  n={n}: 3*F_{2*n-1:2d} = {val:5d} | El Hilany = {eh:5d} | sqrt(7)^n = {s7:8.2f} | {tag}")
+        tag = f"BEATS CLASSICAL DP (+{val - cls})" if val > cls else "El Hilany leads (even / n>=9)"
+        print(f"  n={n}: 3*F_{2*n-1:2d} = {val:5d} | Classical DP = {cls:5d} | sqrt(7)^n = {s7:8.2f} | {tag}")
 
-    # 3. Verify conditional odd-diagonal dominance 15 * 7^m > 14 * 7^m for all m >= 0
+    # Verify diagonal powers 15^r, 102^r, 699^r beat El Hilany at r = 1 only (beaten at r = 2 by 7^{n})
+    assert 15 > 14 and 15 ** 2 < 7 ** 3
+    assert 102 > 98 and 102 ** 2 < 7 ** 5
+    assert 699 > 686 and 699 ** 2 < 7 ** 7
+
+    # Check headline higher-dim off-diagonal values against full classical DP
+    assert 63 > dp[5][4] and dp[5][4] == 49   # B(5,4) >= 63 vs 49
+    assert 165 > dp[5][6] and dp[5][6] == 147 # B(5,6) >= 165 vs 147
+
+    # 5. Dual-certified LP verification of all 11 off-diagonal exponential families (ALL r >= 1!)
+    off_diag_rays = [
+        (3, 2, 9),
+        (4, 2, 12),
+        (5, 2, 15),
+        (4, 3, 24),
+        (5, 3, 33),
+        (3, 4, 24),
+        (3, 5, 33),
+        (3, 6, 45),
+        (3, 7, 57),
+        (5, 4, 63),
+        (5, 6, 165),
+    ]
+    print("\n5) 11 Off-Diagonal Exponential Rays B(nr, kr) >= base^r vs Dual-Certified Classical LP Optimum (ALL r >= 1):")
+    for n, k, base in off_diag_rays:
+        lp_opt, pair = classical_ray_lp_opt(n, k)
+        assert base > lp_opt + 1e-6, f"Ray ({n},{k}): {base} <= LP opt {lp_opt}"
+        ratio = base / lp_opt
+        print(
+            f"  B({n}r, {k}r) >= {base:3d}^r | Classical LP opt = ({lp_opt:8.4f})^r | "
+            f"per-r factor = {ratio:.4f}x | WINS FOR ALL r >= 1"
+        )
+
+    # 6. Verify conditional odd-diagonal dominance 15 * 7^m > 14 * 7^m for all m >= 0
     for m in range(10):
         assert 15 * (7 ** m) > 14 * (7 ** m)
-    print("\n[PASS] All closed-form sequences and SOTA comparisons verified exactly.")
+    print("\n[PASS] All exact DP crossover windows and 11 dual-certified LP exponential rays verified.")
 
 
 def main():
     print("=" * 105)
-    print("250-DIGIT INDEPENDENT MPMATH VERIFICATION OF UNIVERSAL d-FOLD MONOMIAL SWITCHING")
+    print("260-DIGIT INDEPENDENT MPMATH VERIFICATION OF UNIVERSAL d-FOLD MONOMIAL SWITCHING")
     print("=" * 105)
 
     # 1. Base B(2, 2) >= 6 (ON) and R_off = 3 (OFF)
@@ -382,26 +567,22 @@ def main():
         return m
 
     min_m_22 = min(eval_m(w_22, x) for x in off_22)
-    max_m_22 = max(eval_m(w_22, x) for x in on_22)
-    # Note: at the tiny ON root u ~ 10^-6500, x^(-1) = u^(-1/32000) ~ 1.6, so m_*(x) is O(1) for ON roots!
-    # For OFF roots, r2 ≈ 0.8705 has (1-u)^50000 ~ 10^-44384!
-    # So pick eps << min_m_22 (e.g. eps = 10^-45000) and M = 200000!
     eps_3 = min_m_22 * mp.mpf("1e-40")
 
-    # 2. Record B(3, 2) >= 9 (d = 1 lift of B(2, 2))
+    # 2. Bound B(3, 2) >= 9 (d = 1 lift of B(2, 2))
     eqs_32, w_32, seeds_32 = apply_switching_lift(
         eqs_22, w_22, on_22, off_22, d=1, eta=mp.mpf("1e-3"), M=200000, eps=eps_3
     )
-    on_32 = verify_roots("Record B(3,2) >= 9 (ON)", eqs_32, seeds_32, 6, 9)
-    off_32 = verify_roots("Record B(3,2) OFF (3)", erase_monomial(eqs_32, w_32), seeds_32[:3], 5, 3)
+    on_32 = verify_roots("Bound B(3,2) >= 9 (ON)", eqs_32, seeds_32, 6, 9)
+    off_32 = verify_roots("Bound B(3,2) OFF (3)", erase_monomial(eqs_32, w_32), seeds_32[:3], 5, 3)
 
-    # 3. HEADLINE WORLD RECORD B(3, 3) >= 15 (d = 2 lift of B(2, 2); BEATS EL HILANY'S 14!)
+    # 3. Bound B(3, 3) >= 15 (d = 2 lift of B(2, 2); beats El Hilany 2017's 14)
     eqs_33, w_33, seeds_33 = apply_switching_lift(
         eqs_22, w_22, on_22, off_22, d=2, eta=mp.mpf("1e-3"), M=200000, eps=eps_3
     )
-    on_33 = verify_roots("RECORD B(3,3) >= 15 (ON)", eqs_33, seeds_33, 7, 15)
+    on_33 = verify_roots("Bound B(3,3) >= 15 (ON)", eqs_33, seeds_33, 7, 15)
     # Exact telescoping check: erasing z^(2M) gives B(3, 2) with 9 roots!
-    off_33 = verify_roots("RECORD B(3,3) OFF (9)", erase_monomial(eqs_33, w_33), seeds_33[:9], 6, 9)
+    off_33 = verify_roots("Bound B(3,3) OFF (9)", erase_monomial(eqs_33, w_33), seeds_33[:9], 6, 9)
 
     # 4. Multi-branch d = 3 lift check: B(3, 4) >= 21 (3 OFF + 3*6 ON = 21 roots in 8 monomials)
     eqs_34_d3, w_34_d3, seeds_34_d3 = apply_switching_lift(
@@ -409,7 +590,7 @@ def main():
     )
     verify_roots("Multi-branch d=3 (21)", eqs_34_d3, seeds_34_d3, 8, 21)
 
-    # 5. Record B(4, 2) >= 12 (iterated d = 1 lift of B(3, 2) = (9, 3); beats Bitangent-Spike 11!)
+    # 5. Bound B(4, 2) >= 12 (iterated d = 1 lift of B(3, 2) = (9, 3))
     min_m_32 = min(eval_m(w_32, x) for x in off_32)
     max_log_m_32 = max(abs(mp.log(eval_m(w_32, x))) for x in on_32)
     M_42 = max(1000, int(max_log_m_32 * 5000))
@@ -417,9 +598,9 @@ def main():
     eqs_42, w_42, seeds_42 = apply_switching_lift(
         eqs_32, w_32, on_32, off_32, d=1, eta=mp.mpf("1e-3"), M=M_42, eps=eps_42
     )
-    verify_roots("Record B(4,2) >= 12 (ON)", eqs_42, seeds_42, 7, 12)
+    verify_roots("Bound B(4,2) >= 12 (ON)", eqs_42, seeds_42, 7, 12)
 
-    # 6. Record B(4, 3) >= 24 (iterated d = 1 lift of B(3, 3) = (15, 9); beats prior 16 by +50%!)
+    # 6. Bound B(4, 3) >= 24 (iterated d = 1 lift of B(3, 3) = (15, 9))
     min_m_33 = min(eval_m(w_33, x) for x in off_33)
     max_log_m_33 = max(abs(mp.log(eval_m(w_33, x))) for x in on_33)
     M_43 = max(1000, int(max_log_m_33 * 5000))
@@ -427,10 +608,10 @@ def main():
     eqs_43, w_43, seeds_43 = apply_switching_lift(
         eqs_33, w_33, on_33, off_33, d=1, eta=mp.mpf("1e-3"), M=M_43, eps=eps_43
     )
-    verify_roots("Record B(4,3) >= 24 (ON)", eqs_43, seeds_43, 8, 24)
+    verify_roots("Bound B(4,3) >= 24 (ON)", eqs_43, seeds_43, 8, 24)
 
     verify_tables()
-    print("\nALL 250-DIGIT CERTIFICATIONS PASSED WITH ZERO FAILURES.")
+    print("\nALL 260-DIGIT CERTIFICATIONS, DP CROSSOVERS & LP RAY PROOFS PASSED WITH ZERO FAILURES.")
 
 
 if __name__ == "__main__":
