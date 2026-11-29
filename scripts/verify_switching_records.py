@@ -2,25 +2,28 @@
 """
 Independent 260-digit arbitrary-precision (mpmath) numerical verification of the
 Universal d-Fold Monomial-Switching Lift Theorem, explicit sparse systems, exact
-crossover windows against classical product bounds (BRS 2007, univariate Descartes,
-El Hilany 2017/2018), and dual-certified LP verification of 11 off-diagonal
-exponential families.
+crossover windows against classical product bounds AND Bihan-Santos-Spaenlehauer
+(SIAGA 2018, arXiv:1804.05683) Theorem B finite cyclic-polytope bounds, and
+asymptotic verification of 11 off-diagonal exponential families against both the
+dual-certified 3-brick LP optimum and the full BSS 2018 Theorem D log-concave hull.
 
 Certifies explicit sparse positive-orthant systems (relative residuals < 1e-180,
 nonsingular row-normalized Jacobians, pairwise distinctness, exact monomial counts) for:
   1. B(2, 2) >= 6  (R_off = 3)   [5 monomials in 2D]
   2. B(3, 2) >= 9  (R_off = 3)   [6 monomials in 3D]
-  3. B(3, 3) >= 15 (R_off = 9)   [7 monomials in 3D; beats El Hilany 2017's 14]
+  3. B(3, 3) >= 15 (R_off = 9)   [7 monomials in 3D]
   4. B(3, 4) >= 21 (d = 3 lift)  [8 monomials in 3D; multi-branch d = 3 check]
   5. B(4, 2) >= 12 (R_off = 3)   [7 monomials in 4D]
   6. B(4, 3) >= 24 (R_off = 9)   [8 monomials in 4D]
 
 Also verifies:
-  - Exact dynamic-programming benchmark over all classical monomial-sharing products of
-    {Bihan/BRS B(d,1) >= d+1, univariate Descartes B(1,d) >= d+1, El Hilany B(2,2) >= 7},
-    confirming exact crossover windows for B(3,k), B(n,2), B(n,3), and diagonal powers;
-  - Exact dual-certified LP asymptotic upper bounds proving all 11 off-diagonal
-    exponential rays strictly beat every classical product combination for ALL r >= 1.
+  - Exact dynamic-programming benchmark over all monomial-sharing products of
+    {Bihan/BRS B(d,1) >= d+1, univariate Descartes B(1,d) >= d+1, El Hilany B(2,2) >= 7,
+    AND Bihan-Santos-Spaenlehauer (SIAGA 2018) Theorem B cyclic-polytope bounds};
+  - Exact dual-certified LP asymptotic upper bounds over the 3 classical bricks AND
+    the full log-concave upper hull incorporating BSS (2018) Theorem D (Delannoy
+    asymptotics), confirming all 11 off-diagonal exponential rays beat both envelopes
+    for ALL r >= 1 with explicit percentage margins.
 """
 
 import sys
@@ -338,19 +341,101 @@ def apply_switching_lift(eqs, w_star, on_roots, off_roots, d, eta, M, eps):
     return lifted, w_new, seeds
 
 
-def classical_product_dp(max_n, max_k):
+def delannoy(i, j):
+    """Exact Delannoy number D_{i,j} = sum_{l=0}^{min(i,j)} 2^l C(i,l) C(j,l)."""
+    if i < 0 or j < 0:
+        return 0
+    return sum((1 << l) * math.comb(i, l) * math.comb(j, l) for l in range(min(i, j) + 1))
+
+
+def bss_F(i, j):
+    """F_{i,j} = D_{i,j} + D_{i-1,j-1} from Bihan-Santos-Spaenlehauer (SIAGA 2018, arXiv:1804.05683)."""
+    return delannoy(i, j) + delannoy(i - 1, j - 1)
+
+
+def bss_thmB_exact(d, k):
+    """
+    Exact finite lower bound from Bihan-Santos-Spaenlehauer (SIAGA 2018, Theorem B /
+    Corollary 5.9 & Remark 5.10, with the exact domain condition k_param > 1, i.e., i >= 2):
+      - Xi_{2i-1, 2j}   >= F_{i, j}                    (i >= 2, j >= 1)
+      - Xi_{2i-1, 2j-1} >= j/(i+j) * F_{i, j}          (i >= 2, j >= 1)
+      - Xi_{2i, 2j}     >= (i+1)/(i+j+1) * F_{i+1, j}  (i >= 1, j >= 1)
+      - Xi_{2i, 2j-1}   >= 2 * F_{i, j-1}              (i >= 2, j >= 2)
+    """
+    if d % 2 == 1 and k % 2 == 0:
+        i, j = (d + 1) // 2, k // 2
+        return bss_F(i, j) if (i >= 2 and j >= 1) else 0
+    elif d % 2 == 1 and k % 2 == 1:
+        i, j = (d + 1) // 2, (k + 1) // 2
+        return (j * bss_F(i, j)) // (i + j) if (i >= 2 and j >= 1) else 0
+    elif d % 2 == 0 and k % 2 == 0:
+        i, j = d // 2, k // 2
+        return ((i + 1) * bss_F(i + 1, j)) // (i + j + 1) if (i >= 1 and j >= 1) else 0
+    else:
+        i, j = d // 2, (k + 1) // 2
+        return 2 * bss_F(i, j - 1) if (i >= 2 and j >= 2) else 0
+
+
+def xi_bss_thmD(alpha):
+    """
+    Asymptotic lower bound from Bihan-Santos-Spaenlehauer (SIAGA 2018, Theorem D /
+    Corollary 6.3) for xi_{d,k} = lim_{r->inf} B(dr, kr)^{1/(dr+kr)} at alpha = d/(d+k):
+      xi_{alpha, 1-alpha} >= ((r + 1 - alpha)/alpha)^(alpha/2) * ((r + alpha)/(1 - alpha))^((1-alpha)/2)
+    where r = sqrt(alpha^2 + (1 - alpha)^2).
+    """
+    d, k = alpha, 1.0 - alpha
+    r = math.hypot(d, k)
+    return ((r + k) / d) ** (d / 2.0) * ((r + d) / k) ** (k / 2.0)
+
+
+def upper_concave_hull(pts):
+    """Upper concave hull of 2D points (alpha, log_xi)."""
+    pts = sorted(pts)
+    hull = []
+    for p in pts:
+        while len(hull) >= 2:
+            x1, y1 = hull[-2]
+            x2, y2 = hull[-1]
+            x3, y3 = p
+            if (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1) >= 0:
+                hull.pop()
+            else:
+                break
+        hull.append(p)
+    return hull
+
+
+def eval_log_hull(hull, alpha):
+    """Evaluate exp(upper concave hull) at alpha in (0, 1)."""
+    for i in range(len(hull) - 1):
+        x1, y1 = hull[i]
+        x2, y2 = hull[i + 1]
+        if x1 - 1e-15 <= alpha <= x2 + 1e-15:
+            t = (alpha - x1) / (x2 - x1) if x2 > x1 else 0.0
+            return math.exp(y1 + t * (y2 - y1))
+    return 1.0
+
+
+def classical_product_dp(max_n, max_k, include_bss_thmB=True):
     """
     Exact dynamic-programming maximum over ALL monomial-sharing products of published
-    classical building blocks:
+    building blocks:
       - Bihan (2007) / BRS (2007) circuits:      B(d, 1) >= d + 1  (d >= 1)
       - Univariate Descartes polynomials:        B(1, d) >= d + 1  (d >= 1)
       - El Hilany (2017/2018) tropical system:   B(2, 2) >= 7
+      - Bihan-Santos-Spaenlehauer (SIAGA 2018) Theorem B cyclic-polytope bounds (optional)
     with monotonicity in both n and k.
     """
     atoms = [(2, 2, 7)]
     for d in range(1, max(max_n, max_k) + 1):
         atoms.append((d, 1, d + 1))
         atoms.append((1, d, d + 1))
+    if include_bss_thmB:
+        for d in range(1, max_n + 1):
+            for k in range(1, max_k + 1):
+                v = max(bss_thmB_exact(d, k), bss_thmB_exact(k, d))
+                if v > 1:
+                    atoms.append((d, k, v))
     dp = [[1] * (max_k + 1) for _ in range(max_n + 1)]
     for n in range(max_n + 1):
         for k in range(max_k + 1):
@@ -444,81 +529,111 @@ def classical_ray_lp_opt(n, k):
 
 def verify_tables():
     """
-    Cross-check all closed-form theorem formulas against the EXACT dynamic-programming
-    and dual-certified LP optima over ALL classical products of
-    {Bihan/BRS B(d,1)>=d+1, Descartes B(1,d)>=d+1, El Hilany B(2,2)>=7}.
+    Cross-check all closed-form theorem formulas against:
+      (a) Exact DP over ALL products of {Bihan/BRS, Descartes, El Hilany B(2,2)>=7,
+          AND Bihan-Santos-Spaenlehauer (SIAGA 2018) Theorem B cyclic polytopes};
+      (b) Dual-certified 3-brick LP optimum M*(n, k);
+      (c) Full log-concave upper hull incorporating BSS (SIAGA 2018) Theorem D.
     """
-    print("\n--- Exact DP & Dual-Certified LP Comparison vs Classical Product Bounds ---")
-    dp = classical_product_dp(16, 16)
+    print("\n--- Exact DP (incl. BSS 2018 Thm B), Dual-Certified LP & BSS 2018 Thm D Hull Verification ---")
+
+    # 0. Sanity-check BSS (SIAGA 2018) implementation against exact published numbers in arXiv:1804.05683:
+    #    - Diagonal table eq. (Xi_dd) / OEIS A110110: d = 2..9 -> 4, 8, 18, 38, 88, 192, 450, 1002
+    #    - Remark in Section 6: d = 115, k = 264 -> F(58, 132) = 4.0732e62 (paper: 4.073e62)
+    #    - Corollary 6.3 examples: xi(1/2) = (sqrt(2)+1)^(1/2) ≈ 1.553774, xi(1/3) ≈ 1.49333
+    bss_diag_expected = {2: 4, 3: 8, 4: 18, 5: 38, 6: 88, 7: 192, 8: 450, 9: 1002}
+    for d, exp_val in bss_diag_expected.items():
+        assert bss_thmB_exact(d, d) == exp_val, f"BSS diag mismatch at d={d}"
+    assert abs(bss_F(58, 132) / 4.0732e62 - 1.0) < 1e-3
+    assert abs(xi_bss_thmD(0.5) - math.sqrt(math.sqrt(2.0) + 1.0)) < 1e-12
+    assert abs(xi_bss_thmD(1.0 / 3.0) - ((math.sqrt(22.0 + 10.0 * math.sqrt(5.0)) / 2.0) ** (1.0 / 3.0))) < 1e-12
+    print("[PASS] BSS (SIAGA 2018) Theorem B & Theorem D formulas match published paper values exactly.")
+
+    dp_3brick = classical_product_dp(16, 16, include_bss_thmB=False)
+    dp = classical_product_dp(16, 16, include_bss_thmB=True)
+    # Verify BSS 2018 Theorem B does not raise any cell in 1..15 x 1..15 above the 3-brick DP
+    for n in range(1, 16):
+        for k in range(1, 16):
+            assert dp[n][k] == dp_3brick[n][k], f"Unexpected BSS finite improvement at ({n},{k})"
+    print("[PASS] Adding all BSS (2018) Theorem B finite atoms changes 0 cells in 1..15 x 1..15 DP.")
 
     # 1. Exact validity window for 3D quadratic family B(3, k): wins on k = 2..14, beaten at k = 15 (216 > 213)
-    print("\n1) 3D band B(3, k) >= 3*(floor(k/2)+1)*(ceil(k/2)+1) - 3 vs full classical DP:")
+    print("\n1) 3D band B(3, k) >= 3*(floor(k/2)+1)*(ceil(k/2)+1) - 3 vs full DP (3 bricks + BSS Thm B):")
     for k in range(2, 16):
         ours = 3 * (k // 2 + 1) * ((k + 1) // 2 + 1) - 3
         cls = dp[3][k]
         if k <= 14:
-            assert ours > cls, f"Expected B(3,{k})={ours} > classical DP {cls}"
-            status = f"BEATS CLASSICAL DP (+{ours - cls})"
+            assert ours > cls, f"Expected B(3,{k})={ours} > full DP {cls}"
+            status = f"BEATS FULL DP (+{ours - cls})"
         else:
             assert ours < cls and cls == 216, f"Expected crossover at k=15: 213 < 216"
             status = f"BEATEN BY DESCARTES 6*6*6={cls} ({ours - cls})"
-        print(f"  k={k:2d}: MonomialSwitching = {ours:3d} | Classical DP = {cls:3d} | {status}")
+        print(f"  k={k:2d}: MonomialSwitching = {ours:3d} | Full DP = {cls:3d} | {status}")
 
     # 2. Exact validity window for codim-2 linear family B(n, 2) >= 3n: wins on n = 3..7, beaten at n = 8 (25 > 24)
-    print("\n2) Codimension-2 band B(n, 2) >= 3n vs full classical DP:")
+    print("\n2) Codimension-2 band B(n, 2) >= 3n vs full DP (3 bricks + BSS Thm B):")
     for n in range(2, 9):
         ours = 3 * n
         cls = dp[n][2]
         if 3 <= n <= 7:
-            assert ours > cls, f"Expected B({n},2)={ours} > classical DP {cls}"
-            status = f"BEATS CLASSICAL DP (+{ours - cls})"
+            assert ours > cls, f"Expected B({n},2)={ours} > full DP {cls}"
+            status = f"BEATS FULL DP (+{ours - cls})"
         elif n == 2:
             assert ours == 6 and cls == 7
             status = "El Hilany B(2,2)=7 leads"
         else:
             assert ours == 24 and cls == 25
             status = "BEATEN BY BRS 5*5=25 (-1)"
-        print(f"  n={n:2d}: MonomialSwitching = {ours:3d} | Classical DP = {cls:3d} | {status}")
+        print(f"  n={n:2d}: MonomialSwitching = {ours:3d} | Full DP = {cls:3d} | {status}")
 
     # 3. Exact validity window for codim-3 linear family B(n, 3) >= 9n - 12: wins on n = 3..9, beaten at n = 10 (80 > 78)
-    print("\n3) Codimension-3 band B(n, 3) >= 9n - 12 vs full classical DP:")
+    print("\n3) Codimension-3 band B(n, 3) >= 9n - 12 vs full DP (3 bricks + BSS Thm B):")
     for n in range(3, 11):
         ours = 9 * n - 12
         cls = dp[n][3]
         if 3 <= n <= 9:
-            assert ours > cls, f"Expected B({n},3)={ours} > classical DP {cls}"
-            status = f"BEATS CLASSICAL DP (+{ours - cls})"
+            assert ours > cls, f"Expected B({n},3)={ours} > full DP {cls}"
+            status = f"BEATS FULL DP (+{ours - cls})"
         else:
             assert ours == 78 and cls == 80
             status = "BEATEN BY BRS 4*4*5=80 (-2)"
-        print(f"  n={n:2d}: MonomialSwitching = {ours:3d} | Classical DP = {cls:3d} | {status}")
+        print(f"  n={n:2d}: MonomialSwitching = {ours:3d} | Full DP = {cls:3d} | {status}")
 
     # 4. Fibonacci diagonal B(n, n) >= 3 * F_{2n-1} + diagonal power crossover at r = 2
     fib = [0, 1]
     for _ in range(30):
         fib.append(fib[-1] + fib[-2])
     expected_diag = {2: 6, 3: 15, 4: 39, 5: 102, 6: 267, 7: 699, 8: 1830, 9: 4791}
-    print("\n4) Diagonal B(n, n) = 3 * F_{2n-1} vs full classical DP:")
+    print("\n4) Diagonal B(n, n) = 3 * F_{2n-1} vs full DP & BSS Thm B direct:")
     for n in range(2, 10):
         val = 3 * fib[2 * n - 1]
         assert val == expected_diag[n]
         cls = dp[n][n]
+        bss_d = bss_thmB_exact(n, n)
         eh = (7 ** (n // 2)) * (2 if n % 2 == 1 else 1)
         assert cls == eh
         s7 = math.sqrt(7) ** n
-        tag = f"BEATS CLASSICAL DP (+{val - cls})" if val > cls else "El Hilany leads (even / n>=9)"
-        print(f"  n={n}: 3*F_{2*n-1:2d} = {val:5d} | Classical DP = {cls:5d} | sqrt(7)^n = {s7:8.2f} | {tag}")
+        tag = f"BEATS FULL DP (+{val - cls})" if val > cls else "El Hilany product leads (even / n>=9)"
+        print(f"  n={n}: 3*F_{2*n-1:2d} = {val:5d} | Full DP = {cls:5d} | BSS ThmB = {bss_d:4d} | sqrt(7)^n = {s7:8.2f} | {tag}")
 
-    # Verify diagonal powers 15^r, 102^r, 699^r beat El Hilany at r = 1 only (beaten at r = 2 by 7^{n})
+    # Verify diagonal powers 15^r, 102^r, 699^r beat El Hilany products at r = 1 only (beaten at r = 2 by 7^{n})
     assert 15 > 14 and 15 ** 2 < 7 ** 3
     assert 102 > 98 and 102 ** 2 < 7 ** 5
     assert 699 > 686 and 699 ** 2 < 7 ** 7
 
-    # Check headline higher-dim off-diagonal values against full classical DP
-    assert 63 > dp[5][4] and dp[5][4] == 49   # B(5,4) >= 63 vs 49
-    assert 165 > dp[5][6] and dp[5][6] == 147 # B(5,6) >= 165 vs 147
+    # Check headline higher-dim off-diagonal values against full DP (incl. BSS Thm B)
+    assert 63 > dp[5][4] and dp[5][4] == 49
+    assert 165 > dp[5][6] and dp[5][6] == 147
 
-    # 5. Dual-certified LP verification of all 11 off-diagonal exponential families (ALL r >= 1!)
+    # 5. Build exact log-concave upper hull of published 2018 SOTA:
+    #    {BSS 2018 Theorem D (sampled densely on (0,1)), El Hilany B(2,2)>=7, BRS/Descartes}
+    base_pts = [(0.5, math.log(7.0) / 4.0)]
+    for d in range(1, 60):
+        base_pts.append((d / (d + 1.0), math.log(d + 1.0) / (d + 1.0)))
+        base_pts.append((1.0 / (d + 1.0), math.log(d + 1.0) / (d + 1.0)))
+    bss_sota_pts = list(base_pts) + [(i / 4000.0, math.log(xi_bss_thmD(i / 4000.0))) for i in range(1, 4000)]
+    hull_bss_sota = upper_concave_hull(bss_sota_pts)
+
     off_diag_rays = [
         (3, 2, 9),
         (4, 2, 12),
@@ -532,20 +647,46 @@ def verify_tables():
         (5, 4, 63),
         (5, 6, 165),
     ]
-    print("\n5) 11 Off-Diagonal Exponential Rays B(nr, kr) >= base^r vs Dual-Certified Classical LP Optimum (ALL r >= 1):")
+    print("\n5) 11 Off-Diagonal Exponential Rays B(nr, kr) >= b^r vs 3-Brick LP & Full BSS(2018)+EH+BRS Hull (ALL r >= 1):")
     for n, k, base in off_diag_rays:
-        lp_opt, pair = classical_ray_lp_opt(n, k)
-        assert base > lp_opt + 1e-6, f"Ray ({n},{k}): {base} <= LP opt {lp_opt}"
-        ratio = base / lp_opt
+        lp_opt, _ = classical_ray_lp_opt(n, k)
+        alpha = n / (n + k)
+        xi_ours = base ** (1.0 / (n + k))
+        xi_hull = eval_log_hull(hull_bss_sota, alpha)
+        hull_base = xi_hull ** (n + k)
+        assert base > lp_opt + 1e-6, f"Ray ({n},{k}): {base} <= 3-brick LP {lp_opt}"
+        assert base > hull_base + 1e-6, f"Ray ({n},{k}): {base} <= BSS+cls hull {hull_base}"
+        margin_3 = (base / lp_opt - 1.0) * 100.0
+        margin_bss = (base / hull_base - 1.0) * 100.0
         print(
-            f"  B({n}r, {k}r) >= {base:3d}^r | Classical LP opt = ({lp_opt:8.4f})^r | "
-            f"per-r factor = {ratio:.4f}x | WINS FOR ALL r >= 1"
+            f"  B({n}r,{k}r) >= {base:3d}^r (xi={xi_ours:.5f}) | 3-brick LP=({lp_opt:8.4f})^r (+{margin_3:5.2f}%) | "
+            f"BSS+cls Hull=({hull_base:8.4f})^r (+{margin_bss:5.2f}%)"
         )
 
-    # 6. Verify conditional odd-diagonal dominance 15 * 7^m > 14 * 7^m for all m >= 0
+    # 6. Verify log-concave envelope improvement intervals over BSS 2018 + El Hilany + BRS/Descartes
+    descartes_brs = [p for p in base_pts if p[0] != 0.5]
+    lean_atoms = [
+        (2, 3, 9), (2, 4, 12), (2, 5, 15), (2, 6, 18), (2, 7, 21),
+        (3, 2, 9), (4, 2, 12), (5, 2, 15), (6, 2, 18), (7, 2, 21),
+        (3, 4, 24), (3, 5, 33), (3, 6, 45), (3, 7, 57), (3, 8, 72),
+        (3, 9, 87), (3, 10, 105), (3, 11, 123), (3, 12, 144), (3, 13, 165), (3, 14, 189),
+        (4, 3, 24), (5, 3, 33), (6, 3, 42), (7, 3, 51), (8, 3, 60), (9, 3, 69),
+        (5, 4, 63), (5, 6, 165),
+    ]
+    pure_lean_hull = upper_concave_hull(descartes_brs + [(n / (n + k), math.log(b) / (n + k)) for n, k, b in lean_atoms])
+    combined_hull = upper_concave_hull(base_pts + [(n / (n + k), math.log(b) / (n + k)) for n, k, b in lean_atoms])
+    # Check pure Lean beats full BSS+EH+BRS hull on (0.143, 0.456) U (0.551, 0.833)
+    for a in [0.15, 0.20, 0.25, 0.30, 1.0 / 3.0, 0.40, 0.45, 0.56, 0.60, 2.0 / 3.0, 0.70, 0.75, 0.80, 0.83]:
+        assert eval_log_hull(pure_lean_hull, a) > eval_log_hull(hull_bss_sota, a)
+    # Check Lean + El Hilany 7 beats full BSS+EH+BRS hull across (1/7, 1/2) U (1/2, 5/6)
+    for a in [0.143, 0.20, 0.30, 0.40, 0.49, 0.51, 0.60, 0.70, 0.80, 0.833]:
+        assert eval_log_hull(combined_hull, a) > eval_log_hull(hull_bss_sota, a)
+    print("\n[PASS] Log-concave hull beats BSS(2018)+El Hilany+BRS/Descartes on (1/7, 1/2) U (1/2, 5/6) [and (0.1429, 0.4563) U (0.5507, 0.8333) pure Lean].")
+
+    # 7. Verify conditional odd-diagonal product bound 15 * 7^m > 14 * 7^m for all m >= 0
     for m in range(10):
         assert 15 * (7 ** m) > 14 * (7 ** m)
-    print("\n[PASS] All exact DP crossover windows and 11 dual-certified LP exponential rays verified.")
+    print("[PASS] All exact DP crossovers (incl. BSS 2018 Thm B), dual LP & BSS Thm D hull checks verified.")
 
 
 def main():

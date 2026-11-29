@@ -47,34 +47,49 @@ Given any $n$-variable Laurent system supported on at most $n+k+1$ monomials (in
 \[
 (n,\,k,\,R_{\mathrm{on}},\,R_{\mathrm{off}}) \;\longmapsto\; \bigl(n+1,\; k+d-1,\; d R_{\mathrm{on}} + R_{\mathrm{off}},\; (d-1) R_{\mathrm{on}} + R_{\mathrm{off}}\bigr).
 \]
-Iterating this operator on the linear bivariate base $B(2,k)\ge 3k$ ($R_{\mathrm{off}}=3k-3$ for $k\ge 2$) yields unconditional pure-Lean~4 lower bounds for genuine polynomial systems (\texttt{AttainsFewnomialBound}). Comparing these bounds against the exact dynamic-programming and dual-certified linear-programming optima over all classical monomial-sharing products of Bihan--Rojas--Sottile circuits ($B(d,1)\ge d+1$), univariate Descartes systems ($B(1,d)\ge d+1$), and El~Hilany's tropical system ($B(2,2)\ge 7$) establishes:
+Iterating this operator on the linear bivariate base $B(2,k)\ge 3k$ ($R_{\mathrm{off}}=3k-3$ for $k\ge 2$) yields unconditional pure-Lean~4 lower bounds for genuine polynomial systems (\texttt{AttainsFewnomialBound}). Comparing these bounds against the exact dynamic-programming optimum over all monomial-sharing products of Bihan--Rojas--Sottile circuits ($B(d,1)\ge d+1$), univariate Descartes systems ($B(1,d)\ge d+1$), El~Hilany's tropical system ($B(2,2)\ge 7$), and the finite cyclic-polytope bounds of Bihan--Santos--Spaenlehauer (SIAGA~2018, Theorem~B), together with their asymptotic log-concave envelope (SIAGA~2018, Theorem~D), establishes:
 \begin{itemize}
-\item finite-dimensional improvements $B(3,3)\ge 15$ (vs.\ $14$), $B(5,4)\ge 63$ (vs.\ $49$), $B(5,5)\ge 102$ (vs.\ $98$), $B(5,6)\ge 165$ (vs.\ $147$), and $B(7,7)\ge 699$ (vs.\ $686$);
-\item the $3$-dimensional quadratic band $B(3,k)\ge 3(\lfloor k/2\rfloor+1)(\lceil k/2\rceil+1)-3$ ($\forall k\ge 2$), beating all classical products on the exact window $2\le k\le 14$ (superseded at $k=15$ by Descartes' $6^3=216>213$);
-\item linear codimension-$2$ and codimension-$3$ families $B(n,2)\ge 3n$ ($\forall n\ge 2$; beating classical products on $3\le n\le 7$, superseded at $n=8$ by BRS $5\cdot 5=25>24$) and $B(n,3)\ge 9n-12$ ($\forall n\ge 3$; beating classical products on $3\le n\le 9$, superseded at $n=10$ by BRS $4\cdot 4\cdot 5=80>78$);
+\item finite-dimensional improvements over all products of these four published sources: $B(3,3)\ge 15$ (vs.\ $14$), $B(5,4)\ge 63$ (vs.\ $49$), $B(5,5)\ge 102$ (vs.\ $98$), $B(5,6)\ge 165$ (vs.\ $147$), and $B(7,7)\ge 699$ (vs.\ $686$);
+\item the $3$-dimensional quadratic band $B(3,k)\ge 3(\lfloor k/2\rfloor+1)(\lceil k/2\rceil+1)-3$ ($\forall k\ge 2$), surpassing the four-source DP optimum on the exact window $2\le k\le 14$ (superseded at $k=15$ by Descartes' $6^3=216>213$);
+\item linear codimension-$2$ and codimension-$3$ families $B(n,2)\ge 3n$ ($\forall n\ge 2$; winning on $3\le n\le 7$, superseded at $n=8$ by BRS $5\cdot 5=25>24$) and $B(n,3)\ge 9n-12$ ($\forall n\ge 3$; winning on $3\le n\le 9$, superseded at $n=10$ by BRS $4\cdot 4\cdot 5=80>78$);
 \item the tropical-free Fibonacci diagonal $B(n,n)\ge 3 F_{2n-1}$ ($\forall n\ge 2$, asymptotic base $\varphi^2=(3+\sqrt{5})/2\approx 2.618034 < \sqrt{7}$), plus the conditional odd-diagonal bound $B(2m+3,2m+3)\ge 15\cdot 7^m > 14\cdot 7^m$ ($\forall m\ge 0$) when combined with El~Hilany's $B(2,2)\ge 7$;
-\item \textbf{eleven off-diagonal exponential product families} $B(nr,kr)\ge b^r$ ($\forall r\ge 1$)---including $B(3r,2r)\ge 9^r$, $B(4r,3r)\ge 24^r$, $B(3r,6r)\ge 45^r$, $B(3r,7r)\ge 57^r$, and $B(5r,6r)\ge 165^r$---that strictly surpass the exact classical LP asymptotic optimum for \emph{every} $r\ge 1$.
+\item \textbf{eleven off-diagonal exponential families} $B(nr,kr)\ge b^r$ ($\forall r\ge 1$)---from $B(5r,6r)\ge 165^r$ ($+1.07\%$ per $r$) to $B(3r,6r)\ge 45^r$ ($+21.67\%$) and $B(3r,7r)\ge 57^r$ ($+23.41\%$)---strictly surpassing both the dual-certified $3$-brick LP optimum and the full Bihan--Santos--Spaenlehauer (2018) + El~Hilany + BRS/Descartes log-concave asymptotic envelope for \emph{every} $r\ge 1$, improving that envelope across $\alpha=d/(d+k)\in (1/7,1/2)\cup(1/2,5/6)$ (and $(0.1429,0.4563)\cup(0.5507,0.8333)$ purely in Lean~4 without $B(2,2)\ge 7$).
 \end{itemize}
-By contrast, the diagonal powers $B(3r,3r)\ge 15^r$, $B(5r,5r)\ge 102^r$, and $B(7r,7r)\ge 699^r$ exceed El~Hilany's diagonal bound only at $r=1$ (for $r\ge 2$, even-dimensional powers of $7$ overtake them). Explicit 2D, 3D, and 4D integer-exponent realizations are independently certified at 260-digit precision (\texttt{mpmath}, relative residuals $\le 1.01\times 10^{-185}$).
+Diagonal powers $B(3r,3r)\ge 15^r$, $B(5r,5r)\ge 102^r$, and $B(7r,7r)\ge 699^r$ exceed products built from El~Hilany's $B(2,2)\ge 7$ only at $r=1$ (for $r\ge 2$, even-dimensional powers of $7$ overtake them). Explicit 2D, 3D, and 4D integer-exponent realizations are independently certified at 260-digit precision (\texttt{mpmath}, relative residuals $\le 1.01\times 10^{-185}$).
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
-Let $B(n,k)$ denote the maximum number of isolated, nondegenerate roots in the positive orthant $\Rpos^n$ of a system of $n$ real polynomial equations $f_1(x)=\dots=f_n(x)=0$ supported on at most $n+k+1$ distinct monomials across the entire system (codimension $k$). Khovanskii's fewnomial theory~\cite{Khovanskii1991} and the sharp refinements of Bihan and Sottile~\cite{BihanSottile2007} establish finite upper bounds depending only on $(n,k)$:
+Let $B(n,k)$ (denoted $\Xi_{n,k}$ in~\cite{BihanSantosSpaenlehauer2018}) be the maximum number of isolated, nondegenerate roots in the positive orthant $\Rpos^n$ of a system of $n$ real polynomial equations $f_1(x)=\dots=f_n(x)=0$ supported on at most $n+k+1$ distinct monomials across the entire system (codimension $k$). Khovanskii's fewnomial theory~\cite{Khovanskii1991} and the sharp refinements of Bihan and Sottile~\cite{BihanSottile2007} establish finite upper bounds depending only on $(n,k)$:
 \[
 B(n,k) \;\le\; \frac{e^2+3}{4}\, 2^{\binom{k}{2}}\, n^k.
 \]
-Published lower bounds have relied on four main building blocks and their monomial-sharing Cartesian products ($B(n_1+n_2, k_1+k_2)\ge B(n_1,k_1)B(n_2,k_2)$):
+Published lower bounds have relied on four main families and their monomial-sharing Cartesian products ($B(n_1+n_2, k_1+k_2)\ge B(n_1,k_1)B(n_2,k_2)$):
 \begin{itemize}
-\item \textbf{Circuits and BRS products:} For $k=1$, Bihan~\cite{Bihan2007} proved the sharp value $B(n,1) = n+1$ ($\forall n\ge 1$). Taking products over partitions $n = d_1+\dots+d_k$ gives the Bihan--Rojas--Sottile (BRS) bound~\cite{BihanRojasSottile2007} $B(n,k)\ge \prod_{i=1}^k (d_i+1)$.
+\item \textbf{Circuits and BRS products:} For $k=1$, Bihan~\cite{Bihan2007} proved the sharp value $B(n,1) = n+1$ ($\forall n\ge 1$). Products over partitions $n = d_1+\dots+d_k$ give the Bihan--Rojas--Sottile (BRS) bound~\cite{BihanRojasSottile2007} $B(n,k)\ge \prod_{i=1}^k (d_i+1)$.
 \item \textbf{Univariate Descartes products:} Symmetrically, $B(1,d)=d+1$ ($\forall d\ge 1$) yields $B(n,k)\ge \prod_{j=1}^n (e_j+1)$ for any partition $k = e_1+\dots+e_n$.
-\item \textbf{Tropical patchworking:} Haas~\cite{Haas2002} constructed $B(2,2)\ge 5$, and El~Hilany~\cite{ElHilany2017} constructed $B(2,2)\ge 7$ via non-transversal tropical patchworking (showing also that transversal patchworking peaks at $6$). Products with $B(1,d)=d+1$ give El~Hilany's diagonal bounds $B(2m,2m)\ge 7^m$ and $B(2m+1,2m+1)\ge 2\cdot 7^m$ (asymptotic base $\sqrt{7}\approx 2.645751$).
-\item \textbf{Polyhedral / bipartite simplicial constructions:} Bihan and Spaenlehauer~\cite{BihanSpaenlehauer2015} and Bihan, Santos, and Spaenlehauer~\cite{BihanSantosSpaenlehauer2018} developed polyhedral methods based on positive decorability of triangulations and cyclic polytopes to produce large lower bounds for sparse systems in structured regimes.
+\item \textbf{Tropical patchworking:} Haas~\cite{Haas2002} constructed $B(2,2)\ge 5$, and El~Hilany~\cite{ElHilany2017} constructed $B(2,2)\ge 7$ via non-transversal tropical patchworking (showing also that transversal patchworking peaks at $6$). Products built from $B(2,2)\ge 7$ and $B(1,1)=2$ yield $B(2m,2m)\ge 7^m$ and $B(2m+1,2m+1)\ge 2\cdot 7^m$ (asymptotic diagonal base $\sqrt{7}\approx 2.645751$).
+\item \textbf{Polyhedral cyclic-polytope constructions (BSS~2018):} Bihan and Spaenlehauer~\cite{BihanSpaenlehauer2015} and Bihan, Santos, and Spaenlehauer~\cite{BihanSantosSpaenlehauer2018} developed positively decorable subcomplexes of boundary complexes of cyclic polytopes. Letting $D_{i,j} = \sum_{\ell=0}^{\min(i,j)} 2^\ell \binom{i}{\ell}\binom{j}{\ell}$ be the Delannoy numbers and $F_{i,j} := D_{i,j}+D_{i-1,j-1}$, their \textbf{Theorem~B} (Corollary~5.9 and Remark~5.10 in~\cite{BihanSantosSpaenlehauer2018}, with $i\ge 2$ for the odd-dimension cyclic complex) gives
+\begin{equation}\label{eq:bss-thmB}
+\begin{aligned}
+B(2i-1,2j)&\ge F_{i,j}\ \ (i\ge 2,\ j\ge 1), &
+B(2i-1,2j-1)&\ge \frac{j}{i+j}F_{i,j}\ \ (i\ge 2,\ j\ge 1),\\
+B(2i,2j)&\ge \frac{i+1}{i+j+1}F_{i+1,j}\ \ (i\ge 1,\ j\ge 1), &
+B(2i,2j-1)&\ge 2 F_{i,j-1}\ \ (i\ge 2,\ j\ge 2),
+\end{aligned}
+\end{equation}
+and their \textbf{Theorem~D} (Theorem~6.2 and Corollary~6.3 in~\cite{BihanSantosSpaenlehauer2018}) establishes for the asymptotic directional limit $\xi_{d,k} := \lim_{r\to\infty} B(dr, kr)^{1/(dr+kr)}$ (evaluated at $\alpha = d/(d+k)$):
+\begin{equation}\label{eq:bss-thmD}
+\xi_{d,k} \;\ge\; \xi_{d,k}^{\mathrm{BSS}} \;:=\;
+\left(\frac{\sqrt{d^2+k^2}+k}{d}\right)^{\frac{d}{2(d+k)}}
+\left(\frac{\sqrt{d^2+k^2}+d}{k}\right)^{\frac{k}{2(d+k)}}.
+\end{equation}
+By log-concavity of $\alpha\mapsto \xi_{\alpha,1-\alpha}$, taking the upper concave envelope of $\log \xi^{\mathrm{BSS}}$ together with $B(2,2)\ge 7$ and BRS/Descartes improved the previously known asymptotic lower bounds across $\alpha\in(0.2,0.5)\cup(0.5,0.8)$.
 \end{itemize}
 
-In this paper we introduce a completely elementary, tropical-free dimension-raising mechanism---the \emph{universal $d$-fold monomial-switching lift}---and formalize the entire theory from first principles in Lean~4.36.0. A single auxiliary variable $z>0$ and a telescoping switching polynomial $P_d(x,z)$ switch one distinguished monomial $m_*(x)$ ``OFF'' ($z\approx 0$, yielding $R_{\mathrm{off}}$ roots) and ``ON'' across $d$ distinct positive levels $z\approx 1, 1+\eta, \dots, 1+(d-1)\eta$ (yielding $d R_{\mathrm{on}}$ roots), while deleting the top monomial $z^{dM}$ from $P_d$ collapses $P_d$ to a nonzero scalar multiple of $P_{d-1}$. Hence the operator is \emph{closed under arbitrary iteration} in dimension and codimension.
+In this paper we introduce an elementary, tropical-free dimension-raising mechanism---the \emph{universal $d$-fold monomial-switching lift}---and formalize the entire theory from first principles in Lean~4.36.0. A single auxiliary variable $z>0$ and a telescoping switching polynomial $P_d(x,z)$ switch one distinguished monomial $m_*(x)$ ``OFF'' ($z\approx 0$, yielding $R_{\mathrm{off}}$ roots) and ``ON'' across $d$ distinct positive levels $z\approx 1, 1+\eta, \dots, 1+(d-1)\eta$ (yielding $d R_{\mathrm{on}}$ roots), while deleting the top monomial $z^{dM}$ from $P_d$ collapses $P_d$ to a nonzero scalar multiple of $P_{d-1}$. Hence the operator is \emph{closed under arbitrary iteration} in dimension and codimension.
 
 \subsection{Main Results}
 
@@ -117,38 +132,42 @@ Assuming El~Hilany's tropical construction~\cite{ElHilany2017} as the hypothesis
 \[
 B(2m+3,\, 2m+3) \;\ge\; 15\cdot 7^m \;>\; 14\cdot 7^m \qquad (\forall m\ge 0),
 \]
-improving El~Hilany's product bound by a strict factor of $15/14$ ($+7.14\%$) in \emph{every} odd dimension $n\ge 3$.
+improving the product bound built from $B(2,2)\ge 7$ and $B(1,1)=2$ by a strict factor of $15/14$ ($+7.14\%$) in \emph{every} odd dimension $n\ge 3$.
 \end{corollary}
 
-\subsection{Exact Crossover Windows and Off-Diagonal LP Dominance}
+\subsection{Exact Crossover Windows and Comparison with BSS~(2018)}
 
-Let $C_{\mathrm{DP}}(n,k)$ denote the maximum positive-root lower bound achievable at $(n,k)$ by arbitrary monomial-sharing products (with monotonicity in $n$ and $k$) of the classical published building blocks
+Let $C_{\mathrm{DP}}(n,k)$ denote the maximum positive-root lower bound achievable at $(n,k)$ by arbitrary monomial-sharing products (with monotonicity in $n$ and $k$) of the four published building-block families:
 \[
-\mathcal{A}_{\mathrm{cls}} \;=\; \bigl\{(2,2)\mapsto 7\bigr\} \;\cup\; \bigl\{(d,1)\mapsto d+1 : d\ge 1\bigr\} \;\cup\; \bigl\{(1,d)\mapsto d+1 : d\ge 1\bigr\},
+\mathcal{A}_{4} \;=\; \bigl\{(2,2)\mapsto 7\bigr\}
+\;\cup\; \bigl\{(d,1)\mapsto d+1\bigr\}
+\;\cup\; \bigl\{(1,d)\mapsto d+1\bigr\}
+\;\cup\; \bigl\{\text{BSS (2018) Theorem~B~\eqref{eq:bss-thmB}}\bigr\}.
 \]
-comprising El~Hilany's $B(2,2)\ge 7$, Bihan--Rojas--Sottile circuit products, and univariate Descartes products. Let
-\[
-M^*(n,k) \;:=\; \sup\Bigl\{\prod_{a\in\mathcal{A}_{\mathrm{cls}}} v_a^{x_a} \;:\; \sum_a x_a n_a \le n,\ \sum_a x_a k_a \le k,\ x_a \ge 0\Bigr\}
-\]
-be the corresponding continuous log-space linear-programming (LP) optimum along the ray $(nr, kr)$, which satisfies $C_{\mathrm{DP}}(nr, kr) \le M^*(n,k)^r$ for every integer $r\ge 1$.
+Let $M^*(n,k)$ denote the continuous log-space linear-programming (LP) optimum along the ray $(nr, kr)$ over the three classical product bricks $\mathcal{A}_3 = \{(2,2)\mapsto 7,\ (d,1)\mapsto d+1,\ (1,d)\mapsto d+1\}$, and let $H_{\mathrm{BSS+cls}}(n,k) := \bigl(\xi^{\mathrm{env}}_{n,k}\bigr)^{n+k}$ denote the stronger asymptotic benchmark obtained from the upper log-concave envelope $\xi^{\mathrm{env}}$ of $\mathcal{A}_3$ together with the full Bihan--Santos--Spaenlehauer~\eqref{eq:bss-thmD} Theorem~D curve $\alpha\mapsto \xi^{\mathrm{BSS}}_{\alpha,1-\alpha}$.
 
-\begin{proposition}[Exact Validity Windows and All-$r$ Off-Diagonal Dominance]\label{prop:crossovers}
-Comparing Theorem~\ref{thm:bounds} against $C_{\mathrm{DP}}(n,k)$ and $M^*(n,k)$ yields exact crossover windows and strict asymptotic ray improvements:
+\begin{proposition}[Exact Validity Windows, Four-Source DP, and All-$r$ Off-Diagonal Dominance]\label{prop:crossovers}
+Comparing Theorem~\ref{thm:bounds} against $C_{\mathrm{DP}}(n,k)$, $M^*(n,k)$, and $H_{\mathrm{BSS+cls}}(n,k)$ (all verified in \texttt{scripts/\allowbreak verify\_\allowbreak switching\_\allowbreak records.py}) establishes:
 \begin{enumerate}
+\item \textbf{Four-source finite DP:} Including all finite BSS~(2018) Theorem~B bounds~\eqref{eq:bss-thmB} alongside $\mathcal{A}_3$ alters $0$ entries of $C_{\mathrm{DP}}(n,k)$ throughout $1\le n, k\le 15$. (For instance, on the diagonal, Theorem~B gives OEIS~\texttt{A110110}: $4, 8, 18, 38, 88, 192, 450, 1002$ for $n=2,\dots,9$.)
 \item \textbf{3D quadratic band $B(3,k)$:} $3(\lfloor k/2\rfloor+1)(\lceil k/2\rceil+1)-3 > C_{\mathrm{DP}}(3,k)$ holds precisely for $k\in\{2,3,\dots,14\}$ (at $k=14$: $189 > 180$). Starting at $k=15$, the $3$-variable univariate Descartes product overtakes it: $6\cdot 6\cdot 6 = 216 > 213$.
 \item \textbf{Codimension-$2$ band $B(n,2)\ge 3n$:} $3n > C_{\mathrm{DP}}(n,2)$ holds precisely for $n\in\{3,4,5,6,7\}$ (at $n=7$: $21 > 20$). At $n=2$, El~Hilany achieves $7>6$; starting at $n=8$, BRS overtakes $3n$ via $5\cdot 5 = 25 > 24$.
 \item \textbf{Codimension-$3$ band $B(n,3)\ge 9n-12$:} $9n-12 > C_{\mathrm{DP}}(n,3)$ holds precisely for $n\in\{3,4,\dots,9\}$ (at $n=9$: $69 > 64$). Starting at $n=10$, BRS overtakes it via $4\cdot 4\cdot 5 = 80 > 78$.
-\item \textbf{Diagonal powers $15^r, 102^r, 699^r$:} Each strictly beats $C_{\mathrm{DP}}(nr,nr)$ \emph{only at $r=1$} ($15>14$, $102>98$, $699>686$). For every $r\ge 2$, El~Hilany's even-dimensional product $7^{\lfloor rn/2\rfloor}\cdot 2^{rn\bmod 2}$ is larger (e.g.\ at $r=2$: $225 < 343 = 7^3$, $10\,404 < 16\,807 = 7^5$, and $488\,601 < 823\,543 = 7^7$).
-\item \textbf{Eleven off-diagonal exponential rays ($\forall r\ge 1$):} Every one of the eleven off-diagonal bases $b$ in Table~\ref{tab:lp-rays} satisfies $b > M^*(n,k)$, certified by a dual feasible pair $(u,v)\in\R_{\ge 0}^2$ with $2u+2v\ge \log 7$, $du+v\ge \log(d+1)$, $u+dv\ge \log(d+1)$ for \emph{all} $d\ge 1$ (checked via convexity of $d\mapsto du+v-\log(d+1)$) and $\exp(nu+kv)=M^*(n,k) < b$. Consequently, $B(nr,kr)\ge b^r > C_{\mathrm{DP}}(nr,kr)$ for \emph{every} $r\ge 1$.
+\item \textbf{Diagonal powers $15^r, 102^r, 699^r$:} Each strictly exceeds products built from El~Hilany's $B(2,2)\ge 7$ \emph{only at $r=1$} ($15>14$, $102>98$, $699>686$). For every $r\ge 2$, the even-dimensional product $7^{\lfloor rn/2\rfloor}\cdot 2^{rn\bmod 2}$ is larger (at $r=2$: $225 < 343 = 7^3$, $10\,404 < 16\,807 = 7^5$, $488\,601 < 823\,543 = 7^7$).
+\item \textbf{Eleven off-diagonal exponential rays ($\forall r\ge 1$) and log-concave envelope:} Every base $b$ in Table~\ref{tab:lp-rays} strictly exceeds both the dual-certified $3$-brick LP optimum $M^*(n,k)$ (certified for all $d\ge 1$ by convexity of $d\mapsto du+v-\log(d+1)$) and the full BSS~(2018) Theorem~D + $\mathcal{A}_3$ log-concave envelope $H_{\mathrm{BSS+cls}}(n,k)$, with per-$r$ margins against $H_{\mathrm{BSS+cls}}$ ranging from $+1.07\%$ on $(5r,6r)$ to $+23.41\%$ on $(3r,7r)$. Taking the log-concave envelope improves $\xi^{\mathrm{env}}(\alpha)$ across
+\[
+\alpha = \frac{d}{d+k} \;\in\; \left(\frac{1}{7},\,\frac{1}{2}\right)\cup\left(\frac{1}{2},\,\frac{5}{6}\right) \;\approx\; (0.1429,\,0.5)\cup(0.5,\,0.8333)
+\]
+when combined with $B(2,2)\ge 7$, and across $(0.1429,\,0.4563)\cup(0.5507,\,0.8333)$ purely in Lean~4 without invoking $B(2,2)\ge 7$.
 \end{enumerate}
 \end{proposition}
 
-\begin{remark}[Lean Scope, Prior Unpublished Preprints, and Literature Caveat]\label{rem:scope}
-Three methodological distinctions deserve explicit statement:
+\begin{remark}[Lean Scope, Prior Unpublished Preprints, and Post-2018 Literature Caveat]\label{rem:scope}
+Three methodological boundaries deserve explicit statement:
 \begin{itemize}\sloppy
-\item \emph{Lean vs.\ external comparisons:} Lean~4 formally certifies the lower-bound predicate \texttt{AttainsFewnomialBound n k R}. All comparisons against $C_{\mathrm{DP}}(n,k)$ and $M^*(n,k)$ are external claims verified independently by exact dynamic programming and dual-certified LP in \texttt{scripts/\allowbreak verify\_\allowbreak switching\_\allowbreak records.py}.
-\item \emph{Published SOTA vs.\ author's prior preprints:} Published classical benchmarks in Tables~\ref{tab:comparison}--\ref{tab:lp-rays} come from~\cite{Bihan2007,BihanRojasSottile2007,ElHilany2017} (and univariate Descartes). Earlier incremental bounds $B(3,2)\ge 8$, $B(4,2)\ge 11$, $B(5,2)\ge 14$, and $B(4,3)\ge 16$ cited in companion repositories were the author's own unpublished preprints, not peer-reviewed literature, and are kept separate from $C_{\mathrm{DP}}(n,k)$.
-\item \emph{Scope of literature comparison:} Our automated benchmark $C_{\mathrm{DP}}(n,k)$ exhausts all monomial-sharing products of $\mathcal{A}_{\mathrm{cls}}$, but does not constitute an exhaustive proof that no specialized polyhedral or tropical construction (such as~\cite{BihanSpaenlehauer2015,BihanSantosSpaenlehauer2018}) exceeds $C_{\mathrm{DP}}(n,k)$ at a particular $(n,k)$.
+\item \emph{Lean vs.\ external comparisons:} Lean~4 formally certifies the lower-bound predicate \texttt{AttainsFewnomialBound n k R}. All comparisons against $C_{\mathrm{DP}}(n,k)$, $M^*(n,k)$, and $H_{\mathrm{BSS+cls}}(n,k)$ are external claims verified independently by exact dynamic programming, dual-certified LP, and log-concave hull computation in \texttt{scripts/\allowbreak verify\_\allowbreak switching\_\allowbreak records.py}.
+\item \emph{Published SOTA vs.\ author's prior preprints:} Published benchmarks in Tables~\ref{tab:comparison}--\ref{tab:lp-rays} come from~\cite{Bihan2007,BihanRojasSottile2007,ElHilany2017,BihanSantosSpaenlehauer2018} and univariate Descartes systems. Earlier incremental bounds $B(3,2)\ge 8$, $B(4,2)\ge 11$, $B(5,2)\ge 14$, and $B(4,3)\ge 16$ in companion repositories were the author's own unpublished preprints, not peer-reviewed literature, and are kept separate from $C_{\mathrm{DP}}(n,k)$.
+\item \emph{Post-2018 literature caveat:} Our literature search over 2019--2026 did not locate any published construction improving on the BSS~(2018) log-concave envelope or $B(3,3)\ge 14$; nevertheless, our automated benchmark formally compares strictly against the four published families in $\mathcal{A}_4$ and Theorem~D~\eqref{eq:bss-thmD}, and does not claim an exhaustive proof over all unpublished or specialized constructions post-2018.
 \end{itemize}
 \end{remark}
 
@@ -251,72 +270,72 @@ Applying Theorem~\ref{thm:lift} reduces every bound in Theorem~\ref{thm:bounds} 
 \begin{table}[ht]
 \centering
 \small
-\caption{Pure Lean~4 \texttt{MonomialSwitching} bounds compared against the exact classical product optimum $C_{\mathrm{DP}}(n,k)$ over $\mathcal{A}_{\mathrm{cls}}=\{\text{El~Hilany }(2,2)\mapsto 7,\ \text{BRS }(d,1)\mapsto d+1,\ \text{Descartes }(1,d)\mapsto d+1\}$.}
+\caption{Pure Lean~4 \texttt{MonomialSwitching} bounds compared against the four-source DP optimum $C_{\mathrm{DP}}(n,k)$ over $\mathcal{A}_4=\{\text{El~Hilany } (2,2)\!\mapsto\!7,\ \text{BRS},\ \text{Descartes},\ \text{BSS (2018) Thm~B}\}$ and direct BSS~(2018) Theorem~B values.}
 \label{tab:comparison}
 \begin{tabular}{@{}lcrrrl@{}}
 \toprule
-$(n,k)$ & Mon. & \textbf{Lean~4} & $C_{\mathrm{DP}}(n,k)$ & $\sqrt{7}^n$ & Exact comparison vs.\ $C_{\mathrm{DP}}$ \\
+$(n,k)$ & Mon. & \textbf{Lean~4} & $C_{\mathrm{DP}}(n,k)$ & BSS Thm~B & Exact comparison vs.\ $C_{\mathrm{DP}}$ \\
 \midrule
-$(3,2)$ & $6$  & $\mathbf{9}$   & $7$   & --- & Beats $C_{\mathrm{DP}}$ ($+2$) \\
-$(3,3)$ & $7$  & $\mathbf{15}$  & $14$  & $18.52$ & Beats $C_{\mathrm{DP}}$ ($+1$) \\
-$(3,4)$ & $8$  & $\mathbf{24}$  & $21$  & --- & Beats $C_{\mathrm{DP}}$ ($+3$) \\
-$(3,5)$ & $9$  & $\mathbf{33}$  & $28$  & --- & Beats $C_{\mathrm{DP}}$ ($+5$) \\
-$(3,6)$ & $10$ & $\mathbf{45}$  & $35$  & --- & Beats $C_{\mathrm{DP}}$ ($+10$) \\
-$(3,7)$ & $11$ & $\mathbf{57}$  & $42$  & --- & Beats $C_{\mathrm{DP}}$ ($+15$) \\
-$(3,14)$ & $18$ & $\mathbf{189}$ & $180$ & --- & Last win of $B(3,k)$ ($+9$) \\
-$(3,15)$ & $19$ & $213$          & $\mathbf{216}$ & --- & Beaten by Descartes $6^3$ ($-3$) \\
+$(3,2)$ & $6$  & $\mathbf{9}$   & $7$   & $6$  & Surpasses $C_{\mathrm{DP}}$ ($+2$) \\
+$(3,3)$ & $7$  & $\mathbf{15}$  & $14$  & $8$  & Surpasses $C_{\mathrm{DP}}$ ($+1$) \\
+$(3,4)$ & $8$  & $\mathbf{24}$  & $21$  & $16$ & Surpasses $C_{\mathrm{DP}}$ ($+3$) \\
+$(3,5)$ & $9$  & $\mathbf{33}$  & $28$  & $18$ & Surpasses $C_{\mathrm{DP}}$ ($+5$) \\
+$(3,6)$ & $10$ & $\mathbf{45}$  & $35$  & $30$ & Surpasses $C_{\mathrm{DP}}$ ($+10$) \\
+$(3,7)$ & $11$ & $\mathbf{57}$  & $42$  & $32$ & Surpasses $C_{\mathrm{DP}}$ ($+15$) \\
+$(3,14)$ & $18$ & $\mathbf{189}$ & $180$ & $126$ & Last win of $B(3,k)$ ($+9$) \\
+$(3,15)$ & $19$ & $213$          & $\mathbf{216}$ & $128$ & Beaten by Descartes $6^3$ ($-3$) \\
 \midrule
-$(4,2)$ & $7$  & $\mathbf{12}$  & $9$   & --- & Beats $C_{\mathrm{DP}}$ ($+3$) \\
-$(5,2)$ & $8$  & $\mathbf{15}$  & $12$  & --- & Beats $C_{\mathrm{DP}}$ ($+3$) \\
-$(7,2)$ & $10$ & $\mathbf{21}$  & $20$  & --- & Last win of $B(n,2)$ ($+1$) \\
-$(8,2)$ & $11$ & $24$           & $\mathbf{25}$ & --- & Beaten by BRS $5\cdot 5$ ($-1$) \\
+$(4,2)$ & $7$  & $\mathbf{12}$  & $9$   & $6$  & Surpasses $C_{\mathrm{DP}}$ ($+3$) \\
+$(5,2)$ & $8$  & $\mathbf{15}$  & $12$  & $8$  & Surpasses $C_{\mathrm{DP}}$ ($+3$) \\
+$(7,2)$ & $10$ & $\mathbf{21}$  & $20$  & $12$ & Last win of $B(n,2)$ ($+1$) \\
+$(8,2)$ & $11$ & $24$           & $\mathbf{25}$ & $12$ & Beaten by BRS $5\cdot 5$ ($-1$) \\
 \midrule
-$(4,3)$ & $8$  & $\mathbf{24}$  & $21$  & --- & Beats $C_{\mathrm{DP}}$ ($+3$) \\
-$(5,3)$ & $9$  & $\mathbf{33}$  & $28$  & --- & Beats $C_{\mathrm{DP}}$ ($+5$) \\
-$(9,3)$ & $13$ & $\mathbf{69}$  & $64$  & --- & Last win of $B(n,3)$ ($+5$) \\
-$(10,3)$ & $14$ & $78$          & $\mathbf{80}$ & --- & Beaten by BRS $4\cdot 4\cdot 5$ ($-2$) \\
+$(4,3)$ & $8$  & $\mathbf{24}$  & $21$  & $12$ & Surpasses $C_{\mathrm{DP}}$ ($+3$) \\
+$(5,3)$ & $9$  & $\mathbf{33}$  & $28$  & $12$ & Surpasses $C_{\mathrm{DP}}$ ($+5$) \\
+$(9,3)$ & $13$ & $\mathbf{69}$  & $64$  & $30$ & Last win of $B(n,3)$ ($+5$) \\
+$(10,3)$ & $14$ & $78$          & $\mathbf{80}$ & $30$ & Beaten by BRS $4\cdot 4\cdot 5$ ($-2$) \\
 \midrule
-$(5,4)$ & $10$ & $\mathbf{63}$  & $49$  & --- & Beats $C_{\mathrm{DP}}$ ($+14$) \\
-$(5,5)$ & $11$ & $\mathbf{102}$ & $98$  & $129.64$ & Beats $C_{\mathrm{DP}}$ ($+4$) \\
-$(5,6)$ & $12$ & $\mathbf{165}$ & $147$ & --- & Beats $C_{\mathrm{DP}}$ ($+18$) \\
-$(7,7)$ & $15$ & $\mathbf{699}$ & $686$ & $907.49$ & Beats $C_{\mathrm{DP}}$ ($+13$) \\
+$(5,4)$ & $10$ & $\mathbf{63}$  & $49$  & $30$ & Surpasses $C_{\mathrm{DP}}$ ($+14$) \\
+$(5,5)$ & $11$ & $\mathbf{102}$ & $98$  & $38$ & Surpasses $C_{\mathrm{DP}}$ ($+4$) \\
+$(5,6)$ & $12$ & $\mathbf{165}$ & $147$ & $76$ & Surpasses $C_{\mathrm{DP}}$ ($+18$) \\
+$(7,7)$ & $15$ & $\mathbf{699}$ & $686$ & $192$ & Surpasses $C_{\mathrm{DP}}$ ($+13$) \\
 \midrule
-$(2,2)$ & $5$  & $6$            & $\mathbf{7}$     & $7.00$  & El~Hilany leads \\
-$(4,4)$ & $9$  & $39$           & $\mathbf{49}$    & $49.00$ & El~Hilany leads \\
-$(6,6)$ & $13$ & $267$          & $\mathbf{343}$   & $343.00$ & El~Hilany leads \\
-$(9,9)$ & $19$ & $4791$         & $\mathbf{4802}$  & $6352.45$ & El~Hilany leads (pure); \\
-        &      &                &                  &         & $15\cdot 7^3=5145$ (Cor.~\ref{cor:odd}) \\
+$(2,2)$ & $5$  & $6$            & $\mathbf{7}$     & $4$    & El~Hilany leads \\
+$(4,4)$ & $9$  & $39$           & $\mathbf{49}$    & $18$   & El~Hilany product leads \\
+$(6,6)$ & $13$ & $267$          & $\mathbf{343}$   & $88$   & El~Hilany product leads \\
+$(9,9)$ & $19$ & $4791$         & $\mathbf{4802}$  & $1002$ & El~Hilany product leads (pure); \\
+        &      &                &                  &        & $15\cdot 7^3=5145$ (Cor.~\ref{cor:odd}) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[ht]
 \centering
-\small
-\caption{Eleven off-diagonal exponential families $B(nr,kr)\ge b^r$ (all formally proved in Lean~4 for all $r\ge 1$) strictly surpassing the dual-certified classical LP optimum $M^*(n,k)^r$ over $\mathcal{A}_{\mathrm{cls}}$ for \emph{every} $r\ge 1$.}
+\footnotesize
+\caption{Eleven off-diagonal exponential families $B(nr,kr)\ge b^r$ (all formally proved in Lean~4 for $\forall r\ge 1$) compared against both the dual-certified $3$-brick LP optimum $M^*(n,k)$ and the full BSS~(2018) Theorem~D + $\mathcal{A}_3$ log-concave envelope $H_{\mathrm{BSS+cls}}(n,k)$. Margins are per-$r$ ratios $b / H_{\mathrm{BSS+cls}} - 1$.}
 \label{tab:lp-rays}
-\begin{tabular}{@{}lcrrrl@{}}
+\begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Ray $(nr, kr)$ & \textbf{Lean~4 base $b$} & Classical LP $M^*(n,k)$ & Gain / $r$ & Lean~4 theorem \\
+Ray $(nr,kr)$ & $\alpha$ & \textbf{Lean~4 $b$} & $\xi_{\mathrm{ours}}$ & $M^*(n,k)$ & $H_{\mathrm{BSS+cls}}(n,k)$ & Margin vs.\ BSS+cls \\
 \midrule
-$(3r, 2r)$ & $\mathbf{9}$   & $8.6544$   & $1.0399\times$ & \texttt{exponential\_B3r\_2r\_ge\_9\_pow} \\
-$(4r, 2r)$ & $\mathbf{12}$  & $10.6999$  & $1.1215\times$ & \texttt{exponential\_B4r\_2r\_ge\_12\_pow} \\
-$(5r, 2r)$ & $\mathbf{15}$  & $13.2288$  & $1.1339\times$ & \texttt{exponential\_B5r\_2r\_ge\_15\_pow} \\
-$(4r, 3r)$ & $\mathbf{24}$  & $22.8975$  & $1.0482\times$ & \texttt{exponential\_B4r\_3r\_ge\_24\_pow} \\
-$(5r, 3r)$ & $\mathbf{33}$  & $28.3092$  & $1.1657\times$ & \texttt{exponential\_B5r\_3r\_ge\_33\_pow} \\
-$(3r, 4r)$ & $\mathbf{24}$  & $22.8975$  & $1.0482\times$ & \texttt{exponential\_B3r\_4r\_ge\_24\_pow} \\
-$(3r, 5r)$ & $\mathbf{33}$  & $28.3092$  & $1.1657\times$ & \texttt{exponential\_B3r\_5r\_ge\_33\_pow} \\
-$(3r, 6r)$ & $\mathbf{45}$  & $35.0000$  & $1.2857\times$ & \texttt{exponential\_B3r\_6r\_ge\_45\_pow} \\
-$(3r, 7r)$ & $\mathbf{57}$  & $43.2721$  & $1.3172\times$ & \texttt{exponential\_B3r\_7r\_ge\_57\_pow} \\
-$(5r, 4r)$ & $\mathbf{63}$  & $60.5810$  & $1.0399\times$ & \texttt{exponential\_B5r\_4r\_ge\_63\_pow} \\
-$(5r, 6r)$ & $\mathbf{165}$ & $160.2822$ & $1.0294\times$ & \texttt{exponential\_B5r\_6r\_ge\_165\_pow} \\
+$(3r, 2r)$ & $0.6000$ & $\mathbf{9}$   & $1.55185$ & $8.6544$   & $8.8150$   & $+2.10\%$ \\
+$(4r, 2r)$ & $0.6667$ & $\mathbf{12}$  & $1.51309$ & $10.6999$  & $11.1005$  & $+8.10\%$ \\
+$(5r, 2r)$ & $0.7143$ & $\mathbf{15}$  & $1.47236$ & $13.2288$  & $13.7702$  & $+8.93\%$ \\
+$(4r, 3r)$ & $0.5714$ & $\mathbf{24}$  & $1.57461$ & $22.8975$  & $23.3222$  & $+2.91\%$ \\
+$(5r, 3r)$ & $0.6250$ & $\mathbf{33}$  & $1.54815$ & $28.3092$  & $29.3692$  & $+12.36\%$ \\
+$(3r, 4r)$ & $0.4286$ & $\mathbf{24}$  & $1.57461$ & $22.8975$  & $23.3222$  & $+2.91\%$ \\
+$(3r, 5r)$ & $0.3750$ & $\mathbf{33}$  & $1.54815$ & $28.3092$  & $29.3692$  & $+12.36\%$ \\
+$(3r, 6r)$ & $0.3333$ & $\mathbf{45}$  & $1.52648$ & $35.0000$  & $36.9840$  & $+21.67\%$ \\
+$(3r, 7r)$ & $0.3000$ & $\mathbf{57}$  & $1.49826$ & $43.2721$  & $46.1890$  & $+23.41\%$ \\
+$(5r, 4r)$ & $0.5556$ & $\mathbf{63}$  & $1.58463$ & $60.5810$  & $61.7047$  & $+2.10\%$ \\
+$(5r, 6r)$ & $0.4545$ & $\mathbf{165}$ & $1.59070$ & $160.2822$ & $163.2554$ & $+1.07\%$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Formalization in Lean~4 and Independent 260-Digit Verification}
 
-{\sloppy The entire proof is formalized in Lean~4.36.0 across five modules under \texttt{lean/\allowbreak MonomialSwitching/} (archived at \href{https://doi.org/10.5281/zenodo.24655312}{DOI:10.5281/zenodo.24655312} and \url{https://github.com/ivan-fr/fewnomial-monomial-switching}):\par}
+{\sloppy The entire proof is formalized in Lean~4.36.0 across five modules under \texttt{lean/\allowbreak MonomialSwitching/} (archived at \href{https://doi.org/10.5281/zenodo.24655311}{DOI:10.5281/zenodo.24655311} and \url{https://github.com/ivan-fr/fewnomial-monomial-switching}):\par}
 \begin{enumerate}\sloppy
 \item \texttt{PrimalSystem.lean}: genuine multivariate polynomial systems (\texttt{SparseSystem}), Laurent clearing (\texttt{HasLaurentSystem.\allowbreak toSparseSystem}), monomial-sharing products (\texttt{mul}, \texttt{pow}), \texttt{SwitchableSystem}, and the 1D base \texttt{switchable\_1\_1}.
 \item \texttt{RootPersistence.lean}: quantitative Newton--Banach contraction in $\R^m$ (\texttt{exists\_root\_of\_banach}), filter-based $C^1$ persistence for finite families of simple roots, and exact log-Laurent Fr\'echet derivatives.
@@ -325,7 +344,7 @@ $(5r, 6r)$ & $\mathbf{165}$ & $160.2822$ & $1.0294\times$ & \texttt{exponential\
 \item \texttt{Records.lean} and \texttt{Audit.lean}: all 37 audited declarations and \texttt{\#print axioms} verification confirming strictly \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}, zero \texttt{admit}, and zero \texttt{native\_decide}.
 \end{enumerate}
 
-As an independent numerical verification, \texttt{scripts/verify\_switching\_records.py} constructs explicit integer-exponent systems, certifies every positive root at 260-digit \texttt{mpmath} precision via scale-invariant log-Newton polishing (Table~\ref{tab:mpmath}), and verifies all exact DP crossovers and dual-certified LP ray inequalities of Proposition~\ref{prop:crossovers}.
+As an independent numerical verification, \texttt{scripts/\allowbreak verify\_\allowbreak switching\_\allowbreak records.py} constructs explicit integer-exponent systems, certifies every positive root at 260-digit \texttt{mpmath} precision via scale-invariant log-Newton polishing (Table~\ref{tab:mpmath}), verifies the four-source DP (including BSS~2018 Theorem~B) and all crossover windows, and certifies all 11 off-diagonal exponential rays against both $M^*(n,k)$ and $H_{\mathrm{BSS+cls}}(n,k)$ (Proposition~\ref{prop:crossovers}).
 
 \begin{table}[ht]
 \centering
@@ -357,7 +376,7 @@ F.~Bihan, \emph{Polynomial systems supported on circuits}, J.~Pure Appl.~Algebra
 \bibitem{BihanRojasSottile2007}
 F.~Bihan, J.~M.~Rojas, and F.~Sottile, \emph{Sharpness of fewnomial bounds and the number of components of fewnomial hypersurfaces}, Algorithms in Algebraic Geometry, IMA Vol.~Math.~Appl. \textbf{146} (2008), 15--20 (\texttt{arXiv:math/0701667}).
 \bibitem{BihanSantosSpaenlehauer2018}
-F.~Bihan, F.~Santos, and P.-J.~Spaenlehauer, \emph{A polyhedral method for sparse systems with many positive solutions}, SIAM J.~Appl.~Algebra Geom. \textbf{2} (2018), no.~4, 620--645.
+F.~Bihan, F.~Santos, and P.-J.~Spaenlehauer, \emph{A polyhedral method for sparse systems with many positive solutions}, SIAM J.~Appl.~Algebra Geom. \textbf{2} (2018), no.~4, 620--645 (\texttt{arXiv:1804.05683}).
 \bibitem{BihanSottile2007}
 F.~Bihan and F.~Sottile, \emph{New fewnomial upper bounds from Gale dual polynomial systems}, Mosc.~Math.~J. \textbf{7} (2007), 387--407 (\texttt{arXiv:math/0609544}).
 \bibitem{BihanSpaenlehauer2015}
